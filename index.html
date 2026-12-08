@@ -212,6 +212,26 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
     .lk>div{background:#0f0b0c;border:1px solid #6b1a1c;border-radius:16px;padding:18px 20px}.lk .l{font-size:14px;color:var(--mute);font-weight:600}
     .lk .v{white-space:nowrap;font:800 clamp(30px,3.6vw,48px)/1.05 'Saira Condensed',sans-serif;color:var(--red);margin:6px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.lk .s{font-size:13px;color:var(--mute)}</style>
     <div class="lk" id="lk"></div>
+    <style>
+    .imp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:22px}@media(max-width:860px){.imp2{grid-template-columns:minmax(0,1fr)}}
+    .ib{background:#0f0b0c;border:1px solid #6b1a1c;border-radius:16px;padding:18px 20px}
+    .ib h5{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:600}
+    .ib .big2{font:800 clamp(40px,5.4vw,60px)/1 'Saira Condensed',sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+    .ib .big2 small{font:700 clamp(18px,2.2vw,24px) 'Saira Condensed',sans-serif;color:#fff;margin-left:8px}
+    .ib p{margin:8px 0 0;font-size:15px;line-height:1.45}.ib p b{color:#fff}
+    .cmp,.wt{margin-top:16px;display:grid;gap:8px}
+    .cmp>div,.wt>div{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+    .cmp i,.wt i{display:block;height:14px;border-radius:7px;background:var(--c)}
+    .wt i{background:linear-gradient(90deg,#8d1d1d,var(--red))}
+    .cmp b,.wt b{white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
+    .gc li.nl{color:#fff;font-weight:600}.gc li.nl b{color:var(--c)}
+    .ns h3 em{font-style:normal;color:var(--yel)}
+    .nsg{border-top:1px solid #2a2023;padding:14px 0 6px}
+    .nsg .nh{display:flex;justify-content:space-between;gap:10px;font-weight:700}.nsg .nh span{color:var(--yel);white-space:nowrap}
+    .nsg .np{color:#fff;margin:4px 0 8px;font-size:15px}
+    .nsg ul{columns:2 300px;column-gap:28px;margin:0;padding-left:20px;font-size:14px;color:var(--mute)}.nsg li{break-inside:avoid;margin:0 0 5px}
+    </style>
+    <div class="imp2" id="imp2"></div>
     <div class="gl" id="gTop"></div>
     <div class="gl2" id="gl2"></div>
   </div>
@@ -219,7 +239,7 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
     <div class="card"><h3>Radar de maturidade comercial</h3><div class="radar"><svg id="radar" viewBox="-70 0 640 530" role="img" aria-label="Gráfico radar de maturidade por área"></svg></div></div>
     <div class="card"><h3>Pontos fortes</h3><div id="fortes"></div><h3>Pontos de melhoria</h3><div id="melhoria"></div></div>
   </div>
-  <div class="card ns"><h3 id="nsTitle">Pontos sem visibilidade (“Não sei”)</h3><p class="sub" style="margin:-6px 0 14px">Cada “Não sei” indica falta de dado ou de inteligência de gestão. Antes de agir, é preciso medir.</p><div id="nsList"></div></div>
+  <div class="card ns"><h3 id="nsTitle">Pontos sem visibilidade (“Não sei”)</h3><p class="sub" id="nsSub" style="margin:-6px 0 14px"></p><div id="nsList"></div></div>
   <h2 class="sec">Plano de ação sugerido por área</h2>
   <div class="plan" id="plan"></div>
   <p class="note" id="pdfFoot" hidden></p>
@@ -251,6 +271,20 @@ const P=[
  {name:'Liderança, Gestão e Inteligência Comercial',short:'Gestão',w:.12,imp:["Decisões no achismo: os problemas aparecem no extrato bancário, não no dashboard.", "Sem rituais e indicadores, o time trabalha muito, entrega pouco e ninguém é cobrado.", "Você não consegue se ausentar: a empresa virou um emprego caro que você criou para si mesmo.", "Crescer sem planejamento e orçamento multiplica o caos, não o lucro."],lines:['LIDERANÇA','E GESTÃO'],q:['Você possui um planejamento comercial anual?','Você possui um orçamento comercial definido?','Você possui um organograma comercial com papéis e responsabilidades claras?','Você possui rituais de gestão comercial diários, semanais e mensais?','Você possui um dashboard comercial atualizado diariamente?','Você sabe exatamente qual é o maior gargalo da sua operação comercial hoje?','Você possui uma estratégia de dimensionamento do time comercial baseada na meta de faturamento?','Você sabe exatamente quanto custa manter toda a sua operação comercial?','Você sabe quanto cada colaborador comercial gera de receita para sua empresa?','Você possui uma estratégia de crescimento comercial para os próximos 12 meses?','Você utiliza inteligência artificial para automatizar processos comerciais?','Você utiliza inteligência artificial para avaliar a qualidade dos atendimentos comerciais?','Você possui uma liderança comercial que toma decisões baseadas em dados e não em percepções?','Você consegue se ausentar da empresa por 30 dias sem comprometer o resultado comercial?','Você possui uma operação comercial preparada para dobrar o faturamento nos próximos 12 meses?'],
   plan:[['Definir o organograma comercial com papéis e responsabilidades.','Criar um dashboard comercial atualizado diariamente.','Implantar rituais de gestão diários, semanais e mensais.'],['Fazer o planejamento e o orçamento comercial anual.','Dimensionar o time a partir da meta de faturamento.','Medir o custo da operação e a receita por colaborador.'],['Usar IA para automatizar processos e auditar atendimentos.','Preparar a operação para dobrar o faturamento em 12 meses.','Tirar o dono da operação: 30 dias fora sem impacto no resultado.']]}
 ];
+const NICHOS={
+ saude:{k:/cl[ií]nic|sa[uú]de|est[ée]tic|odont|dent|m[ée]dic|fisio|psic|nutri|hospital|laborat|harmoniza|derma|veterin/i,label:'Na sua clínica',l:['Recepcionista e consultor de avaliação mal treinados transformam paciente pronto para fechar em "vou pensar".','Paciente que termina o tratamento e nunca mais volta é faturamento que a clínica do lado recebe.','Orçamento apresentado sem método vira "vou ver com meu marido" — e o paciente fecha com a concorrente mais barata.','Lead que pede preço no WhatsApp e espera horas pela resposta já agendou em outra clínica.','Sem protocolo de tratamento de maior valor, você vive de procedimento avulso e guerra de preço.','Depender só do Instagram é ver a agenda esvaziar no dia em que o anúncio para de rodar.','Sem agenda e indicadores na mão, o dono vira o gargalo da clínica e não sai do consultório.']},
+ educacao:{k:/educa|infoprod|curso|mentor|escola|treinament|coach|forma[cç]|faculdade|ensino|palestr/i,label:'No seu negócio de educação',l:['Time comercial rotativo queima lançamento após lançamento e nunca aprende com o anterior.','Aluno que conclui e não recebe a oferta do próximo nível compra a próxima formação de outro mentor.','Call de vendas sem roteiro transforma lead quente em "vou assistir mais um conteúdo".','Lead de lançamento não chamado nas primeiras horas esfria e vira só mais um número na lista.','Sem esteira (entrada, principal, high ticket), cada aluno vale uma venda só e o CAC engole a margem.','Viver de lançamento é faturar em picos e passar o resto do ano com o caixa apertado.','Sem previsibilidade, cada mês começa do zero e o expert não consegue sair da operação.']},
+ imob:{k:/imobili|corretor|construtor|incorpora|loteament|im[oó]ve/i,label:'Na sua imobiliária',l:['Corretor sem treino e sem meta clara queima o lead mais caro do mercado.','Cliente que comprou e não é trabalhado para indicação e novo investimento é comissão que vai para outro.','Visita sem condução estratégica vira "gostei, mas vou ver outros" — e a venda vai para outra imobiliária.','Lead de portal que não é atendido em minutos já foi atendido por três concorrentes.','Sem portfólio por faixa de valor, você perde o comprador que não cabe no único produto que oferece.','Pagar portal e anúncio sem saber o custo por venda é queimar comissão antes de recebê-la.','Sem gestão de funil por corretor, você não sabe quem vende e quem só ocupa cadeira.']},
+ varejo:{k:/varejo|e-?commerce|loja|moda|franquia|food|restaurante|delivery|supermerc|[óo]tica|cal[cç]ado/i,label:'Na sua loja',l:['Vendedor despreparado no balcão ou no chat é carrinho abandonado na sua frente.','Cliente que comprou uma vez e não recebe nada de você compra a próxima vez no concorrente.','Sem abordagem de venda, o ticket médio fica no mínimo e a margem não paga a operação.','Mensagem respondida no dia seguinte é venda feita pelo marketplace.','Sem combos, kits e produtos de maior margem, você vende volume e não vê lucro.','Depender de um canal (marketplace ou anúncio) é entregar sua margem para a plataforma.','Sem indicadores diários, você descobre que o mês foi ruim só no fechamento do caixa.']},
+ prof:{k:/advoca|jur[ií]dic|contab|financ|seguro|cr[eé]dito|investiment|cons[oó]rcio|escrit[oó]rio|banco/i,label:'No seu escritório',l:['Sem time comercial próprio, o crescimento depende do sócio que também precisa entregar o serviço.','Cliente atendido uma vez e nunca mais procurado leva a próxima demanda para outro escritório.','Reunião sem método de fechamento vira "vou pensar" — e o cliente fecha com quem conduziu melhor.','Sem prospecção ativa, a carteira depende de indicação e cresce no ritmo da sorte.','Sem serviço recorrente (assessoria, mensalidade), cada mês começa do zero.','Sem canal de aquisição validado, a empresa fica invisível para quem está procurando agora.','Sem números da operação, os sócios discutem opinião em vez de decidir com dado.']},
+ industria:{k:/ind[uú]stri|f[aá]brica|distribui|atacad|representa|fornecedor|log[ií]stic|agro/i,label:'Na sua indústria',l:['Representante sem processo e sem acompanhamento é território perdido para o concorrente.','Cliente que compra e não é visitado para reposição troca de fornecedor no primeiro desconto.','Cotação enviada sem follow-up vira número na planilha do comprador — e perde no preço.','Sem prospecção ativa, a carteira encolhe a cada cliente que fecha ou muda de fornecedor.','Sem mix e condições por perfil de cliente, você briga por preço no item mais comoditizado.','Sem canais além do representante, a empresa depende de quem pode sair levando a carteira.','Sem previsão de vendas, a produção trabalha no escuro e o estoque vira prejuízo.']},
+ b2b:{k:/b2b|servi[cç]o|ag[eê]ncia|software|saas|tecnolog|\bti\b|marketing|consultoria|startup|telecom|energia|engenharia/i,label:'Na sua operação B2B',l:['Vendedor B2B errado custa meses de ciclo de venda perdidos e contas queimadas no mercado.','Cliente B2B que não é expandido (upsell, novas unidades) é contrato que o concorrente amplia por você.','Sem processo, propostas ficam paradas no "vamos avaliar internamente" até morrerem.','Sem outbound estruturado, o pipeline depende da sorte de alguém pedir orçamento.','Sem pacote premium e recorrência, cada contrato precisa ser vendido do zero no ano seguinte.','Sem saber o CAC por canal, você investe em evento, anúncio e indicação sem saber qual paga a conta.','Sem forecast, a diretoria descobre o buraco do trimestre quando já é tarde para reagir.']}
+};
+const nicho=()=>{const t=(st.info&&st.info.nic)||'';for(const k in NICHOS)if(NICHOS[k].k.test(t))return NICHOS[k];return null};
+const NSP=['Você contrata, promove e demite no escuro: sem dado, cada decisão de pessoas é uma aposta.','Você não sabe quanto vale a sua base — então não tem como cobrar ninguém por ela.','Você não enxerga onde as vendas morrem: o mesmo erro se repete toda semana.','Você não sabe quantos leads perde antes da reunião — e continua pagando por eles.','Você não sabe qual produto dá lucro: pode estar crescendo justamente no que dá prejuízo.','Você investe em marketing sem saber o retorno: cada real é um tiro no escuro.','Você pilota a empresa sem painel: os problemas só aparecem quando o caixa aperta.'];
+const impact=R=>{const F=(st.info&&st.info.fat)||0,m=F*R.loss;return{F,m,meses:R.loss*12,dia:m/30,pos:F+m,wait:[[3,'3 meses'],[6,'6 meses'],[12,'1 ano'],[36,'3 anos']].map(([n,l])=>[l,m*n])}};
+const fmt1=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
+
 const Q=[];P.forEach((p,b)=>p.q.forEach((t,i)=>Q.push({b,i,t})));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -345,8 +379,9 @@ function result(){
  $('fortes').innerHTML=strong.length?`<ul class="fl">${strong.map(li).join('')}</ul>`:`<p class="empty">Nenhuma área está acima de 60% ainda. A mais avançada é <strong>${esc(best.name)}</strong> (${fmt(best.pct)}%), que serve de base para as demais.</p>`;
  $('melhoria').innerHTML=weak.length?`<ul class="fl">${weak.map(li).join('')}</ul>`:'<p class="empty">Todas as áreas estão acima de 60%. O foco agora é otimizar as de menor nota.</p>';
  const nsAll=S.flatMap(s=>s.gaps.filter(g=>g.a==='ns').map(g=>({...g,n:s.short})));
- $('nsTitle').textContent=`Pontos sem visibilidade (“Não sei”) · ${nsAll.length}`;
- $('nsList').innerHTML=nsAll.length?`<ul>${nsAll.map(g=>`<li>${esc(g.t)}<span>${esc(g.n)}</span></li>`).join('')}</ul>`:'<p class="empty">Nenhuma resposta “Não sei”. Boa visibilidade da operação.</p>';
+ $('nsTitle').innerHTML=nsAll.length?`Você está pilotando sem painel em <em>${nsAll.length} pontos</em>`:'Pontos sem visibilidade (“Não sei”)';
+ $('nsSub').textContent=nsAll.length?`${Math.round(nsAll.length/Q.length*100)}% das suas respostas foram “Não sei”. Cada uma é uma decisão tomada no escuro, e o que não é medido não pode ser corrigido.`:'';
+ $('nsList').innerHTML=nsAll.length?[...S].filter(s=>s.ns).sort((a,b)=>b.ns-a.ns).map(s=>`<div class="nsg"><div class="nh">${esc(s.name)}<span>${s.ns} “não sei”</span></div><p class="np">${esc(NSP[s.b])}</p><ul>${s.gaps.filter(g=>g.a==='ns').map(g=>`<li>${esc(g.t)}</li>`).join('')}</ul></div>`).join(''):'<p class="empty">Nenhuma resposta “Não sei”. Boa visibilidade da operação.</p>';
  $('plan').innerHTML=order.map((s,r)=>{const c=r<3?HEX[r]:'#5b4d51',tier=s.pct<=40?0:s.pct<=80?1:2,k=cls(s.pct);
   const fase=['Prioridade: estruturar a base','Prioridade: ganhar previsibilidade','Prioridade: escalar e otimizar'][tier];
   return `<div class="pcard" style="--c:${c}"><div class="sub">${r+1}º no ranking · ${fmt(s.pct)}% · ${k[1]}</div><h4>${esc(s.name)}</h4><div class="sub" style="color:var(--ink)">${fase}</div><ol>${s.plan[tier].map(a=>`<li>${esc(a)}</li>`).join('')}</ol>${s.gaps.length?`<details><summary>Ver ${s.gaps.length} item(ns) pendente(s)</summary><ul>${s.gaps.map(g=>`<li>${esc(g.t)}${g.a==='ns'?'<em>não sei</em>':''}</li>`).join('')}</ul></details>`:''}</div>`}).join('');
@@ -422,7 +457,14 @@ async function makePdf(){
  d.setFillColor(253,236,236);d.roundedRect(M,y,CW,30,2.5,2.5,'F');
  d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...RED);d.text('O QUE SEUS GARGALOS ESTÃO CUSTANDO (ESTIMATIVA)',M+5,y+7);
  const cw3=(CW-10)/3;[['Porcentagem de perda',fmt(R.loss*100)+'%'],['Perda mensal',brl(F*R.loss)],['Perda anual',brl(F*R.loss*12)]].forEach((k,i)=>{const x=M+5+i*cw3;d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...MUTE);d.text(clean(k[0]),x,y+14);d.setFont('helvetica','bold');d.setFontSize(18);d.setTextColor(...RED);d.text(clean(k[1]),x,y+24)});
- y+=36;
+ y+=34;
+ {const X=impact(R);d.setDrawColor(232,48,47);d.setLineWidth(.4);d.roundedRect(M,y,CW,40,2.5,2.5,'S');
+  const c3=(CW-10)/3,items=[['Em meses de faturamento',fmt1(X.meses)+' meses','jogados fora todo ano'],['O custo de esperar',brl(X.dia)+'/dia','cada dia sem resolver'],['Faturamento possível',brl(X.pos)+'/mês','hoje: '+brl(X.F)+'/mês']];
+  items.forEach((k,i)=>{const x=M+5+i*c3;d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...MUTE);d.text(clean(k[0]),x,y+7);d.setFont('helvetica','bold');d.setFontSize(15);d.setTextColor(...(i==2?[30,150,90]:RED));d.text(clean(k[1]),x,y+15);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text(clean(k[2]),x,y+20)});
+  d.setDrawColor(...LINE);d.line(M+5,y+24,M+CW-5,y+24);
+  d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(...INK);d.text('Quanto você perde se adiar:',M+5,y+30);
+  const c4=(CW-10)/4;X.wait.forEach(([l,v],i)=>{const x=M+5+i*c4;d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text(clean(l),x,y+35);d.setFont('helvetica','bold');d.setFontSize(10.5);d.setTextColor(...RED);d.text(clean(brl(v)),x+(l.length>6?13:11),y+35)});
+  y+=46}
  // roda + ranking
  const img=await wheelPng();
  if(img){d.addImage(img,'JPEG',M,y,72,72);}
@@ -434,13 +476,14 @@ async function makePdf(){
   d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text(clean(cls(s.pct)[1]+' | perda '+fmt(s.loss*100)+'% | '+brl(F*s.loss)+'/mês'),rx+10,ry+6.9);ry+=9.4});
  y=Math.max(y+(img?74:0),ry)+2;
  // gargalos criticos
- h2('Os 3 gargalos mais críticos');
+ need(60);h2('Os 3 gargalos mais críticos');
  R.order.slice(0,3).forEach((s,r)=>{need(24);d.setFillColor(...TOP[r]);d.rect(M,y,CW,.8,'F');y+=3;
   txt(`${r+1}º ${s.name}`,{size:12,bold:true,gap:.5});
   txt(`${fmt(s.pct)}% de maturidade (${s.sim} de ${s.tot}) | ${LV(s.pct)} | perda estimada ${fmt(s.loss*100)}% = ${brl(F*s.loss)}/mês e ${brl(F*s.loss*12)}/ano`,{size:9.5,color:MUTE,gap:2});
+  {const N=nicho();if(N)bullet(N.label+': '+N.l[s.b],{c:TOP[r]})}
   s.imp.forEach(t=>bullet(t,{c:TOP[r]}));y+=3});
  // fortes / melhoria
- h2('Pontos fortes');
+ need(30);h2('Pontos fortes');
  const strong=[...R.S].filter(s=>s.pct>60).sort((a,b)=>b.pct-a.pct);
  if(strong.length)strong.forEach(s=>bullet(`${s.name}: ${fmt(s.pct)}% (${cls(s.pct)[1]})`,{c:[30,150,90]}));
  else{const b=[...R.S].sort((a,b)=>b.pct-a.pct)[0];txt(`Nenhuma área acima de 60% ainda. A mais avançada é ${b.name} (${fmt(b.pct)}%), que serve de base para as demais.`,{gap:2})}
@@ -458,9 +501,9 @@ async function makePdf(){
   y+=3});
  // nao sei
  const nsAll=R.S.flatMap(s=>s.gaps.filter(g=>g.a==='ns').map(g=>({...g,n:s.short})));
- h2(`Pontos sem visibilidade ("Não sei"): ${nsAll.length}`);
- txt('Cada "Não sei" indica falta de dado ou de inteligência de gestão. Antes de agir, é preciso medir.',{size:9.5,color:MUTE,gap:2});
- nsAll.forEach(g=>bullet(`${g.t} [${g.n}]`,{size:9.5,c:[200,140,0]}));
+ if(nsAll.length){h2(`Você está pilotando sem painel em ${nsAll.length} pontos`);
+ txt(`${Math.round(nsAll.length/Q.length*100)}% das suas respostas foram "Não sei". Cada uma é uma decisão tomada no escuro, e o que não é medido não pode ser corrigido.`,{size:9.5,color:MUTE,gap:2});
+ [...R.S].filter(s=>s.ns).sort((a,b)=>b.ns-a.ns).forEach(s=>{need(18);txt(`${s.name} - ${s.ns} "não sei"`,{size:10.5,bold:true,gap:.3});txt(NSP[s.b],{size:9.5,color:[180,120,0],gap:1});s.gaps.filter(g=>g.a==='ns').forEach(g=>bullet(g.t,{size:9,c:[200,140,0],ind:2}));y+=2})}
  y+=4;txt('Pontuação: Sim = 1 ponto; Não e Não sei = 0. Maturidade geral = média dos 7 blocos. Perda de faturamento: estimativa do método Full Sales a partir das respostas, não um valor contábil.',{size:8,color:MUTE});
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text('Sistema Full Sales  |  Diagnóstico de maturidade comercial',M,291);d.text(i+' / '+n,W-M,291,{align:'right'})}
  return d;
@@ -497,7 +540,14 @@ function renderCost(R){
  const F=(st.info&&st.info.fat)||0;
  $('costSub').textContent=`Calculado sobre o faturamento médio informado de ${brl(F)} por mês, a partir das suas respostas pelo método Full Sales. Valores somados das 7 áreas.`;
  $('lk').innerHTML=`<div><div class="l">Porcentagem de perda</div><div class="v">${fmt(R.loss*100)}%</div><div class="s">do faturamento escapando pelos gargalos</div></div><div><div class="l">Perda mensal</div><div class="v">${brl(F*R.loss)}</div><div class="s">deixados na mesa todo mês</div></div><div><div class="l">Perda anual</div><div class="v">${brl(F*R.loss*12)}</div><div class="s">soma de 12 meses de perda</div></div>`;
- const card=(s,r)=>{const c=r<3?HEX[r]:'#8a7b7e';return `<div class="gc" style="--c:${c}"><span class="lv">${r+1}º · ${LV(s.pct)}</span><h4>${esc(s.name)}</h4><div class="ls">−${fmt(s.loss*100)}%<small>de faturamento estimado</small></div><div class="money" data-l="${s.loss}"></div><ul>${(r<3?s.imp:s.imp.slice(0,2)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`};
+ const N=nicho();
+ const card=(s,r)=>{const c=r<3?HEX[r]:'#8a7b7e';return `<div class="gc" style="--c:${c}"><span class="lv">${r+1}º · ${LV(s.pct)}</span><h4>${esc(s.name)}</h4><div class="ls">−${fmt(s.loss*100)}%<small>de faturamento estimado</small></div><div class="money" data-l="${s.loss}"></div><ul>${N?`<li class="nl"><b>${esc(N.label)}:</b> ${esc(N.l[s.b])}</li>`:''}${(r<3?s.imp:s.imp.slice(0,N?1:2)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`};
+ const X=impact(R),mx=Math.max(X.pos,1),wm=X.wait[X.wait.length-1][1]||1;
+ $('imp2').innerHTML=`<div class="ib"><h5>Traduzindo em tempo</h5><div class="big2">${fmt1(X.meses)}<small>meses de faturamento</small></div><p>jogados fora <b>todo ano</b>: dinheiro que a sua operação já tem condição de gerar e está deixando escapar.</p>
+  <div class="cmp"><div style="--c:#5b4d51"><span>Hoje</span><i style="width:${X.F/mx*100}%"></i><b>${brl(X.F)}/mês</b></div><div style="--c:var(--grn)"><span>Possível</span><i style="width:100%"></i><b>${brl(X.pos)}/mês</b></div></div>
+  <p>Sem esses gargalos, a mesma operação poderia faturar <b>${brl(X.pos)} por mês</b>, ${brl(X.m)} a mais, sem precisar de um cliente novo no mercado.</p></div>
+ <div class="ib"><h5>O custo de esperar</h5><div class="big2">${brl(X.dia)}<small>por dia</small></div><p>é o que <b>cada dia sem resolver</b> custa para a sua empresa. Quanto você perde se adiar:</p>
+  <div class="wt">${X.wait.map(([l,v])=>`<div><span>${l}</span><i style="width:${Math.max(v/wm*100,3)}%"></i><b>${brl(v)}</b></div>`).join('')}</div></div>`;
  $("gTop").innerHTML=R.order.slice(0,3).map(card).join('');
  $('gl2').innerHTML=R.order.slice(3).map((s,i)=>card(s,i+3)).join('');
  money(R);
@@ -520,7 +570,7 @@ $('bReview').onclick=()=>{st.cur=0;st.gate=null;save();show('sQuiz');render()};
 function summary(){
  const R=calc(),cg=cls(R.geral);
  const I=st.info||{};
- return `Sistema Full Sales – Diagnóstico de maturidade comercial\n${I.emp?`Empresa: ${I.emp}\nNicho: ${I.nic}\nFaturamento médio mensal: ${brl(I.fat||0)}\n`:''}\nMaturidade geral: ${fmt(R.geral)}% (${cg[1]})\nSIM: ${R.sim} · NÃO: ${R.nao} · NÃO SEI: ${R.ns}\nPorcentagem de perda (estimativa): ${fmt(R.loss*100)}%\nPerda mensal: ${brl((I.fat||0)*R.loss)}\nPerda anual: ${brl((I.fat||0)*R.loss*12)}\n\nRanking de gargalos (pior para melhor):\n`+R.order.map((s,r)=>`${r+1}º ${s.name}: ${fmt(s.pct)}% (${s.sim}/${s.tot}) – ${cls(s.pct)[1]} – perda estimada ${fmt(s.loss*100)}%${r<3?'  ← '+LBL[r]:''}`).join('\n');
+ return `Sistema Full Sales – Diagnóstico de maturidade comercial\n${I.emp?`Empresa: ${I.emp}\nNicho: ${I.nic}\nFaturamento médio mensal: ${brl(I.fat||0)}\n`:''}\nMaturidade geral: ${fmt(R.geral)}% (${cg[1]})\nSIM: ${R.sim} · NÃO: ${R.nao} · NÃO SEI: ${R.ns}\nPorcentagem de perda (estimativa): ${fmt(R.loss*100)}%\nPerda mensal: ${brl((I.fat||0)*R.loss)}\nPerda anual: ${brl((I.fat||0)*R.loss*12)}\n${(()=>{const X=impact(R);return `Equivale a ${fmt1(X.meses)} meses de faturamento jogados fora por ano\nCada dia sem resolver custa ${brl(X.dia)}\nFaturamento possível sem os gargalos: ${brl(X.pos)}/mês\n`})()}\nRanking de gargalos (pior para melhor):\n`+R.order.map((s,r)=>`${r+1}º ${s.name}: ${fmt(s.pct)}% (${s.sim}/${s.tot}) – ${cls(s.pct)[1]} – perda estimada ${fmt(s.loss*100)}%${r<3?'  ← '+LBL[r]:''}`).join('\n');
 }
 $('bCopy').onclick=async()=>{
  const txt=summary();
