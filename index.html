@@ -460,10 +460,18 @@ async function makePdf(){
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text('Sistema Full Sales  |  Diagnóstico de maturidade comercial',M,291);d.text(i+' / '+n,W-M,291,{align:'right'})}
  return d;
 }
-let sending=false;
+let sending=false,dl=null;const inClaude=!!window.claude;
+if(inClaude){try{claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+ $('mailTo').style.display='none';$('bMail').textContent='Baixar PDF';document.querySelector('#mailForm .t').innerHTML='Relatório completo em PDF<small>Nesta prévia o PDF é baixado. No site publicado, ele é enviado por e-mail.</small>'}
 $('mailForm').addEventListener('submit',async e=>{
  e.preventDefault();if(sending)return;
  const to=$('mailTo').value.trim(),msg=$('mailMsg'),b=$('bMail');
+ if(inClaude){b.disabled=true;b.textContent='Gerando PDF…';msg.textContent='';
+  try{if(!dl)dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
+   const pdf=await makePdf(),I=st.info||{};if(!dl)throw 0;
+   await dl.save({filename:'Diagnostico Full Sales'+(I.emp?' - '+I.emp.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60):'')+'.pdf',data:pdf.output('blob')});msg.textContent='PDF salvo.'}
+  catch(err){msg.textContent=err&&err.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF aqui.'}
+  b.disabled=false;b.textContent='Baixar PDF';return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)){msg.textContent='Digite um e-mail válido.';$('mailTo').focus();return}
  sending=true;b.disabled=true;b.textContent='Enviando…';msg.textContent='Gerando o relatório e enviando para '+to+'…';
  try{
