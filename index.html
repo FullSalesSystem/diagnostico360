@@ -52,6 +52,9 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
   .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto 22px;text-align:left}
   @media(max-width:700px){.info{grid-template-columns:minmax(0,1fr)}}
   .info label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+  .info select{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#140f11 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e8302f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:12px;padding:10px 40px 10px 14px;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .info select:invalid{color:#8a7b7e}.info select option{color:var(--ink);background:#140f11}
+  .info select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}.info select.err{border-color:var(--red)}
   .info input{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#140f11;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
   .info input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   .info input.err{border-color:var(--red)}
@@ -60,9 +63,9 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
   <div class="info">
     <div><label for="iEmp">Nome da empresa</label><input id="iEmp" autocomplete="organization" placeholder="Ex.: Empresa X"></div>
     <div><label for="iFat">Faturamento médio mensal</label><input id="iFat" inputmode="numeric" placeholder="R$ 150.000"></div>
-    <div><label for="iNic">Nicho</label><input id="iNic" list="nichos" placeholder="Ex.: Educação"></div>
+    <div><label for="iNicSel">Nicho</label><select id="iNicSel" required><option value="" selected disabled hidden>Selecione seu nicho</option><option value="saude">Clínicas, saúde e estética</option><option value="educacao">Educação, infoproduto e mentoria</option><option value="imob">Imobiliário</option><option value="varejo">Varejo e e-commerce</option><option value="prof">Escritórios (advocacia, contabilidade, finanças)</option><option value="industria">Indústria e distribuição</option><option value="b2b">B2B, serviços e tecnologia</option><option value="outros">Outros</option></select>
+      <input id="iNic" placeholder="Digite seu nicho" hidden style="margin-top:8px" maxlength="80"></div>
   </div>
-  <datalist id="nichos"><option>Educação / Infoprodutos</option><option>Serviços B2B</option><option>Saúde e Estética</option><option>Imobiliário</option><option>Tecnologia / SaaS</option><option>Consultoria e Mentoria</option><option>Varejo / E-commerce</option><option>Indústria</option><option>Advocacia</option><option>Finanças e Seguros</option></datalist>
   <p class="ierr" id="iErr" role="alert"></p>
   <button class="btn" id="bStart">Começar diagnóstico</button>
   <div class="resume" id="resumeBox"></div>
@@ -280,7 +283,7 @@ const NICHOS={
  industria:{k:/ind[uú]stri|f[aá]brica|distribui|atacad|representa|fornecedor|log[ií]stic|agro/i,label:'Na sua indústria',l:['Representante sem processo e sem acompanhamento é território perdido para o concorrente.','Cliente que compra e não é visitado para reposição troca de fornecedor no primeiro desconto.','Cotação enviada sem follow-up vira número na planilha do comprador — e perde no preço.','Sem prospecção ativa, a carteira encolhe a cada cliente que fecha ou muda de fornecedor.','Sem mix e condições por perfil de cliente, você briga por preço no item mais comoditizado.','Sem canais além do representante, a empresa depende de quem pode sair levando a carteira.','Sem previsão de vendas, a produção trabalha no escuro e o estoque vira prejuízo.']},
  b2b:{k:/b2b|servi[cç]o|ag[eê]ncia|software|saas|tecnolog|\bti\b|marketing|consultoria|startup|telecom|energia|engenharia/i,label:'Na sua operação B2B',l:['Vendedor B2B errado custa meses de ciclo de venda perdidos e contas queimadas no mercado.','Cliente B2B que não é expandido (upsell, novas unidades) é contrato que o concorrente amplia por você.','Sem processo, propostas ficam paradas no "vamos avaliar internamente" até morrerem.','Sem outbound estruturado, o pipeline depende da sorte de alguém pedir orçamento.','Sem pacote premium e recorrência, cada contrato precisa ser vendido do zero no ano seguinte.','Sem saber o CAC por canal, você investe em evento, anúncio e indicação sem saber qual paga a conta.','Sem forecast, a diretoria descobre o buraco do trimestre quando já é tarde para reagir.']}
 };
-const nicho=()=>{const t=(st.info&&st.info.nic)||'';for(const k in NICHOS)if(NICHOS[k].k.test(t))return NICHOS[k];return null};
+const nicho=()=>{const I=st.info||{};if(I.nk&&NICHOS[I.nk])return NICHOS[I.nk];const t=I.nic||'';for(const k in NICHOS)if(NICHOS[k].k.test(t))return NICHOS[k];return null};
 const NSP=['Você contrata, promove e demite no escuro: sem dado, cada decisão de pessoas é uma aposta.','Você não sabe quanto vale a sua base — então não tem como cobrar ninguém por ela.','Você não enxerga onde as vendas morrem: o mesmo erro se repete toda semana.','Você não sabe quantos leads perde antes da reunião — e continua pagando por eles.','Você não sabe qual produto dá lucro: pode estar crescendo justamente no que dá prejuízo.','Você investe em marketing sem saber o retorno: cada real é um tiro no escuro.','Você pilota a empresa sem painel: os problemas só aparecem quando o caixa aperta.'];
 const impact=R=>{const F=(st.info&&st.info.fat)||0,m=F*R.loss;return{F,m,meses:R.loss*12,dia:m/30,pos:F+m,wait:[[3,'3 meses'],[6,'6 meses'],[12,'1 ano'],[36,'3 anos']].map(([n,l])=>[l,m*n])}};
 const fmt1=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
@@ -298,17 +301,20 @@ const answered=()=>Object.keys(st.ans).length;
 
 $('pills').innerHTML=P.map((p,i)=>`<li>${i+1}. ${p.name} · ${p.q.length}</li>`).join('');
 $('introTxt').textContent=`São ${Q.length} perguntas em 7 blocos. Responda com sinceridade: Sim, Não ou Não sei. No final você recebe o relatório com a maturidade de cada área, os gargalos mais críticos e um plano de ação sugerido.`;
-if(answered()>0){const done=answered()>=Q.length;$('resumeBox').innerHTML=`<button class="btn ghost" id="bResume">${done?'Ver último resultado':'Continuar de onde parou ('+answered()+'/'+Q.length+')'}</button>`;$('bResume').onclick=()=>{if(!(st.info&&st.info.emp&&st.info.fat&&st.info.nic)){const emp=$('iEmp').value.trim(),nic=$('iNic').value.trim(),fat=Number($('iFat').value.replace(/\D/g,''));if(!emp||!nic||!fat){$('bStart').click();return}st.info={emp,nic,fat};save()}done?result():quiz()}}
+if(answered()>0){const done=answered()>=Q.length;$('resumeBox').innerHTML=`<button class="btn ghost" id="bResume">${done?'Ver último resultado':'Continuar de onde parou ('+answered()+'/'+Q.length+')'}</button>`;$('bResume').onclick=()=>{if(!(st.info&&st.info.emp&&st.info.fat&&st.info.nic)){const emp=$('iEmp').value.trim(),N=readNic(),fat=Number($('iFat').value.replace(/\D/g,''));if(!emp||N.miss||!fat){$('bStart').click();return}st.info={emp,nic:N.nic,nk:N.nk,fat};save()}done?result():quiz()}}
+const NICLAB={saude:'Clínicas, saúde e estética',educacao:'Educação, infoproduto e mentoria',imob:'Imobiliário',varejo:'Varejo e e-commerce',prof:'Escritórios (advocacia, contabilidade, finanças)',industria:'Indústria e distribuição',b2b:'B2B, serviços e tecnologia'};
+const readNic=()=>{const k=$('iNicSel').value;if(!k)return{nic:'',nk:'',miss:'iNicSel'};if(k==='outros'){const t=$('iNic').value.trim();return{nic:t,nk:'outros',miss:t?'':'iNic'}}return{nic:NICLAB[k],nk:k,miss:''}};
+$('iNicSel').addEventListener('change',()=>{const o=$('iNicSel').value==='outros';$('iNic').hidden=!o;$('iNicSel').classList.remove('err');if(o)$('iNic').focus()});
 const money0=el=>{const d=el.value.replace(/\D/g,'');el.value=d?'R$ '+Number(d).toLocaleString('pt-BR'):''};
 $('iFat').addEventListener('input',()=>money0($('iFat')));
 document.querySelectorAll('.info input').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('err');if(![...document.querySelectorAll('.info input')].some(x=>x.classList.contains('err')))$('iErr').textContent=''}));
-if(st.info){$('iEmp').value=st.info.emp||'';$('iNic').value=st.info.nic||'';$('iFat').value=st.info.fat?'R$ '+Number(st.info.fat).toLocaleString('pt-BR'):''}
+if(st.info){$('iEmp').value=st.info.emp||'';if(st.info.nk){$('iNicSel').value=st.info.nk;if(st.info.nk==='outros'){$('iNic').hidden=false;$('iNic').value=st.info.nic||''}}$('iFat').value=st.info.fat?'R$ '+Number(st.info.fat).toLocaleString('pt-BR'):''}
 $('bStart').onclick=()=>{
- const emp=$('iEmp').value.trim(),nic=$('iNic').value.trim(),fat=Number($('iFat').value.replace(/\D/g,''));
- const miss=[[!emp,'iEmp'],[!fat,'iFat'],[!nic,'iNic']].filter(x=>x[0]);
- document.querySelectorAll('.info input').forEach(i=>i.classList.remove('err'));
+ const emp=$('iEmp').value.trim(),N=readNic(),nic=N.nic,nk=N.nk,fat=Number($('iFat').value.replace(/\D/g,''));
+ const miss=[[!emp,'iEmp'],[!fat,'iFat'],[!!N.miss,N.miss||'iNicSel']].filter(x=>x[0]);
+ document.querySelectorAll('.info input,.info select').forEach(i=>i.classList.remove('err'));
  if(miss.length){miss.forEach(m=>$(m[1]).classList.add('err'));$('iErr').textContent='Preencha nome da empresa, faturamento médio e nicho para começar.';$(miss[0][1]).focus();return}
- $('iErr').textContent='';st={ans:{},cur:0,info:{emp,nic,fat}};save();quiz()};
+ $('iErr').textContent='';st={ans:{},cur:0,info:{emp,nic,nk,fat}};save();quiz()};
 
 function quiz(){if(!answered()&&st.cur===0)st.gate=0;show('sQuiz');render()}
 function gate(b){
@@ -562,7 +568,7 @@ function simulate(){
  SIM=true;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const pr=[.55,.3,.45,.5,.35,.25,.4],a={};
  Q.forEach((q,i)=>{const r=rnd();a[i]=r<pr[q.b]?'sim':r<pr[q.b]+(1-pr[q.b])*.25?'ns':'nao'});
- st={ans:a,cur:Q.length-1,info:{emp:'Empresa Exemplo',nic:'Educação / Infoprodutos',fat:150000}};$('simTag').hidden=false;$('simTag').style.display='inline-block';result();
+ st={ans:a,cur:Q.length-1,info:{emp:'Empresa Exemplo',nic:'Educação, infoproduto e mentoria',nk:'educacao',fat:150000}};$('simTag').hidden=false;$('simTag').style.display='inline-block';result();
 }
 
 $('bRestart').onclick=()=>{if(SIM){SIM=false;$('simTag').hidden=true;$('simTag').style.display='';try{history.replaceState(null,'',location.pathname)}catch(e){}}st={ans:{},cur:0};save();$('resumeBox').innerHTML='';show('sIntro')};
