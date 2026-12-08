@@ -178,7 +178,7 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
     <p class="msg" id="mailMsg" role="status"></p>
   </form>
   <div id="report">
-  <div class="rhead"><h2>Sistema Full Sales</h2><p>Relatório de maturidade comercial</p><p id="infoLine" style="margin-top:6px;color:var(--ink);font-weight:600"></p><p id="simTag" hidden style="display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#140b0b;background:var(--yel);border-radius:99px;padding:4px 14px">Simulação com respostas de exemplo</p></div>
+  <div class="rhead"><h2>Sistema Full Sales</h2><p>Relatório de maturidade comercial</p><p id="infoLine" style="margin-top:6px;color:var(--ink);font-weight:600"></p><p id="simTag" hidden style="margin-top:10px;font-size:13px;font-weight:700;color:#140b0b;background:var(--yel);border-radius:99px;padding:4px 14px">Simulação com respostas de exemplo</p></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid">
     <div><div class="wheel"><svg id="wheel" viewBox="0 0 700 700" role="img" aria-label="Roda Full Sales com a nota de cada área"></svg></div>
@@ -515,7 +515,7 @@ function simulate(){
  st={ans:a,cur:Q.length-1,info:{emp:'Empresa Exemplo',nic:'Educação / Infoprodutos',fat:150000}};$('simTag').hidden=false;$('simTag').style.display='inline-block';result();
 }
 
-$('bRestart').onclick=()=>{if(SIM){SIM=false;$('simTag').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}st={ans:{},cur:0};save();$('resumeBox').innerHTML='';show('sIntro')};
+$('bRestart').onclick=()=>{if(SIM){SIM=false;$('simTag').hidden=true;$('simTag').style.display='';try{history.replaceState(null,'',location.pathname)}catch(e){}}st={ans:{},cur:0};save();$('resumeBox').innerHTML='';show('sIntro')};
 $('bReview').onclick=()=>{st.cur=0;st.gate=null;save();show('sQuiz');render()};
 function summary(){
  const R=calc(),cg=cls(R.geral);
