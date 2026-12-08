@@ -445,8 +445,6 @@ function simulate(){
  Q.forEach((q,i)=>{const r=rnd();a[i]=r<pr[q.b]?'sim':r<pr[q.b]+(1-pr[q.b])*.25?'ns':'nao'});
  st={ans:a,cur:Q.length-1,info:{emp:'Empresa Exemplo',nic:'Educação / Infoprodutos',fat:150000}};$('simTag').hidden=false;$('simTag').style.display='inline-block';result();
 }
-if(location.hash==='#simulacao')simulate();
-addEventListener('hashchange',()=>{if(location.hash==='#simulacao')simulate()});
 
 $('bRestart').onclick=()=>{if(SIM){SIM=false;$('simTag').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}st={ans:{},cur:0};save();$('resumeBox').innerHTML='';show('sIntro')};
 $('bReview').onclick=()=>{st.cur=0;st.gate=null;save();show('sQuiz');render()};
