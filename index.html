@@ -90,7 +90,9 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
 .qt{font-size:clamp(22px,3.6vw,32px);line-height:1.2;font-weight:600;margin:0 0 clamp(24px,4vw,36px);text-wrap:balance}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .opt{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#120d0f;font-weight:700;font-size:18px;letter-spacing:.04em;transition:border-color .15s,background .15s}
-.opt:hover{border-color:#8d1d1d}.opt.sel{border-color:var(--red);background:#3a0c0e}
+.opt.sel{border-color:var(--red);background:#3a0c0e}
+@media(hover:hover){.opts:not(.fresh) .opt:not(.sel):hover{border-color:#8d1d1d}}
+.opt:focus:not(:focus-visible){outline:none}
 .opt small{display:block;font-weight:400;font-size:12px;color:var(--mute);letter-spacing:0}
 .nav{display:flex;justify-content:space-between;margin-top:20px;gap:12px}
 @media(max-width:600px){.opts{grid-template-columns:1fr}.opt{min-height:56px}}
@@ -103,7 +105,7 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
   <div class="qcard" id="qcard">
     <p class="qn" id="qn"></p>
     <p class="qt" id="qt"></p>
-    <div class="opts">
+    <div class="opts" id="opts">
       <button class="opt" data-v="sim">SIM<small>tecla 1</small></button>
       <button class="opt" data-v="nao">NÃO<small>tecla 2</small></button>
       <button class="opt" data-v="ns">NÃO SEI<small>tecla 3</small></button>
@@ -292,6 +294,8 @@ function render(){
  $('qn').textContent=`${q.i+1}/${p.q.length}`;
  $('qt').textContent=q.t;
  document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o.dataset.v===st.ans[st.cur]));
+ if(document.activeElement&&document.activeElement.classList.contains('opt'))document.activeElement.blur();
+ $('opts').classList.add('fresh');
  $('bBack').style.visibility=st.cur===0?'hidden':'visible';
  $('bSkipEnd').hidden=answered()<Q.length;
 }
@@ -303,6 +307,7 @@ function pick(v){if(lock)return;st.ans[st.cur]=v;save();
   const go=i=>{if(Q[i].b!==Q[st.cur].b&&Q[i].b>Q[st.cur].b)st.gate=Q[i].b;st.cur=i;save();render();window.scrollTo(0,0)};
   if(next>-1)go(next);else if(any>-1)go(any);else{st.gate=null;result()}},220)}
 document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>pick(o.dataset.v));
+$('opts').addEventListener('mousemove',()=>$('opts').classList.remove('fresh'));
 $('bBack').onclick=()=>{if(st.cur>0){st.gate=null;st.cur--;save();render()}};
 $('bSkipEnd').onclick=()=>result();
 document.addEventListener('keydown',e=>{if(!$('sQuiz').classList.contains('on'))return;
