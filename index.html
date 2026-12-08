@@ -170,10 +170,9 @@ h3{font-size:20px;margin:0 0 14px;line-height:1.2}
   .mail a.btn{text-decoration:none;display:inline-flex;align-items:center}
   </style>
   <form class="mail" id="mailForm" novalidate>
-    <div class="t">Receba seu resultado por e-mail<small>Geramos o PDF do relatório e abrimos o e-mail para você enviar a si mesmo.</small></div>
+    <div class="t">Receba seu relatório completo por e-mail<small>Digite seu e-mail e enviamos o PDF na hora.</small></div>
     <input type="email" id="mailTo" placeholder="seu@email.com" autocomplete="email" aria-label="Seu e-mail" required>
-    <button class="btn" id="bMail" type="submit">Gerar PDF e enviar</button>
-    <div class="step2" id="step2"><a class="btn" id="mailLink" href="#">Abrir meu e-mail</a><span class="sub" id="step2Txt"></span></div>
+    <button class="btn" id="bMail" type="submit">Enviar PDF por e-mail</button>
     <p class="msg" id="mailMsg" role="status"></p>
   </form>
   <div id="report">
@@ -381,44 +380,101 @@ function drawRadar(S){
 }
 
 
-let dl=null;try{claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
-let pdfBlob=null;
+function wheelPng(){return new Promise(res=>{try{
+ const svg=$('wheel').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','700');svg.setAttribute('height','700');
+ const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('x','-20');bg.setAttribute('y','-20');bg.setAttribute('width','740');bg.setAttribute('height','740');bg.setAttribute('rx','40');bg.setAttribute('fill','#0b0709');svg.insertBefore(bg,svg.firstChild);
+ const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=900;const x=c.getContext('2d');x.drawImage(img,0,0,900,900);res(c.toDataURL('image/jpeg',.9))}catch(e){res(null)}};img.onerror=()=>res(null);
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+}catch(e){res(null)}})}
+const clean=t=>String(t).replace(/[“”]/g,'"').replace(/[—–]/g,'-').replace(/[^\x00-\xFF]/g,'');
 async function makePdf(){
- await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
  await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
- const el=$('report'),foot=$('pdfFoot');
- foot.hidden=false;foot.textContent='Gerado em '+new Date().toLocaleDateString('pt-BR')+' · Sistema Full Sales';
- const cv=await html2canvas(el,{backgroundColor:'#0b0709',scale:1.5,useCORS:true,windowWidth:1280,width:el.scrollWidth});
- foot.hidden=true;
- const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),PW=210,PH=297,M=8,w=PW-2*M;
- const pxPerMm=cv.width/w,pageH=Math.floor((PH-2*M)*pxPerMm);
- for(let y=0,i=0;y<cv.height;y+=pageH,i++){
-  const h=Math.min(pageH,cv.height-y),c=document.createElement('canvas');c.width=cv.width;c.height=h;
-  const x=c.getContext('2d');x.fillStyle='#0b0709';x.fillRect(0,0,c.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
-  if(i)pdf.addPage();pdf.setFillColor(11,7,9);pdf.rect(0,0,PW,PH,'F');
-  pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',M,M,w,h/pxPerMm);
- }
- return pdf.output('blob');
+ const R=calc(),I=st.info||{},F=I.fat||0,cg=cls(R.geral);
+ const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'});
+ const W=210,M=16,CW=W-2*M,BOT=282;let y=0;
+ const RED=[232,48,47],INK=[25,20,22],MUTE=[110,100,102],LINE=[225,218,219],TOP=[[232,48,47],[240,110,20],[215,160,0]];
+ const page=()=>{d.addPage();y=20};
+ const need=h=>{if(y+h>BOT)page()};
+ const txt=(t,{size=10.5,bold=false,color=INK,x=M,w=CW,lh=1.42,gap=0}={})=>{d.setFont('helvetica',bold?'bold':'normal');d.setFontSize(size);d.setTextColor(...color);const lines=d.splitTextToSize(clean(t),w),h=size*.3528*lh;for(const l of lines){need(h);d.text(l,x,y+size*.3528);y+=h}y+=gap};
+ const h2=t=>{need(16);y+=4;d.setFillColor(...RED);d.rect(M,y,3,7,'F');txt(t,{size:14,bold:true,x:M+6,gap:3})};
+ const bullet=(t,o={})=>{const sx=M+(o.ind||0);need(6);d.setFillColor(...(o.c||RED));d.circle(sx+1.2,y+2.1,.9,'F');txt(t,{x:sx+4.5,w:CW-4.5-(o.ind||0),size:o.size||10.5,gap:1.2})};
+ // capa
+ d.setFillColor(11,7,9);d.rect(0,0,W,46,'F');d.setFillColor(...RED);d.rect(0,46,W,1.6,'F');
+ d.setTextColor(255,255,255);d.setFont('helvetica','normal');d.setFontSize(10);d.text('SISTEMA',M,15);d.setFont('helvetica','bold');d.text('FULL SALES',M+19,15);
+ d.setFontSize(21);d.text('Diagnóstico de maturidade comercial',M,28);
+ d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(220,210,212);
+ d.text(clean([I.emp,I.nic,F?'Faturamento médio '+brl(F)+'/mês':''].filter(Boolean).join('  |  ')),M,37);
+ d.setFontSize(9);d.text('Gerado em '+new Date().toLocaleDateString('pt-BR'),W-M,15,{align:'right'});
+ y=56;
+ // KPIs
+ const box=(x,w,label,val,sub,col)=>{d.setDrawColor(...LINE);d.setLineWidth(.3);d.roundedRect(x,y,w,26,2.5,2.5,'S');d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...MUTE);d.text(clean(label),x+4,y+6.5);d.setFont('helvetica','bold');d.setFontSize(17);d.setTextColor(...col);d.text(clean(val),x+4,y+16);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text(clean(sub),x+4,y+22)};
+ const bw=(CW-9)/4;
+ box(M,bw,'Maturidade geral',fmt(R.geral)+'%',cg[1],INK);box(M+bw+3,bw,'Respostas SIM',String(R.sim),Math.round(R.sim/Q.length*100)+'% das respostas',[30,150,90]);
+ box(M+2*(bw+3),bw,'Respostas NÃO',String(R.nao),Math.round(R.nao/Q.length*100)+'% das respostas',RED);box(M+3*(bw+3),bw,'Respostas NÃO SEI',String(R.ns),'pontos sem visibilidade',[200,140,0]);
+ y+=32;
+ // perda
+ d.setFillColor(253,236,236);d.roundedRect(M,y,CW,30,2.5,2.5,'F');
+ d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...RED);d.text('O QUE SEUS GARGALOS ESTÃO CUSTANDO (ESTIMATIVA)',M+5,y+7);
+ const cw3=(CW-10)/3;[['Porcentagem de perda',fmt(R.loss*100)+'%'],['Perda mensal',brl(F*R.loss)],['Perda anual',brl(F*R.loss*12)]].forEach((k,i)=>{const x=M+5+i*cw3;d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...MUTE);d.text(clean(k[0]),x,y+14);d.setFont('helvetica','bold');d.setFontSize(18);d.setTextColor(...RED);d.text(clean(k[1]),x,y+24)});
+ y+=36;
+ // roda + ranking
+ const img=await wheelPng();
+ if(img){d.addImage(img,'JPEG',M,y,72,72);}
+ const rx=img?M+78:M,rw=img?CW-78:CW;let ry=y;
+ d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...INK);d.text('Ranking de gargalos (pior para melhor)',rx,ry+4);ry+=9;
+ R.order.forEach((s,r)=>{const c=r<3?TOP[r]:[150,140,142];d.setFillColor(...c);d.rect(rx,ry-1,1.6,8,'F');
+  d.setFont('helvetica','bold');d.setFontSize(9.5);d.setTextColor(...c);d.text(r+1+'º',rx+3.5,ry+3.2);
+  d.setTextColor(...INK);d.text(clean(s.short==='Pré-vendas'?'Pré-vendas':s.short)+' - '+fmt(s.pct)+'%',rx+10,ry+3.2);
+  d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text(clean(cls(s.pct)[1]+' | perda '+fmt(s.loss*100)+'% | '+brl(F*s.loss)+'/mês'),rx+10,ry+6.9);ry+=9.4});
+ y=Math.max(y+(img?74:0),ry)+2;
+ // gargalos criticos
+ h2('Os 3 gargalos mais críticos');
+ R.order.slice(0,3).forEach((s,r)=>{need(24);d.setFillColor(...TOP[r]);d.rect(M,y,CW,.8,'F');y+=3;
+  txt(`${r+1}º ${s.name}`,{size:12,bold:true,gap:.5});
+  txt(`${fmt(s.pct)}% de maturidade (${s.sim} de ${s.tot}) | ${LV(s.pct)} | perda estimada ${fmt(s.loss*100)}% = ${brl(F*s.loss)}/mês e ${brl(F*s.loss*12)}/ano`,{size:9.5,color:MUTE,gap:2});
+  s.imp.forEach(t=>bullet(t,{c:TOP[r]}));y+=3});
+ // fortes / melhoria
+ h2('Pontos fortes');
+ const strong=[...R.S].filter(s=>s.pct>60).sort((a,b)=>b.pct-a.pct);
+ if(strong.length)strong.forEach(s=>bullet(`${s.name}: ${fmt(s.pct)}% (${cls(s.pct)[1]})`,{c:[30,150,90]}));
+ else{const b=[...R.S].sort((a,b)=>b.pct-a.pct)[0];txt(`Nenhuma área acima de 60% ainda. A mais avançada é ${b.name} (${fmt(b.pct)}%), que serve de base para as demais.`,{gap:2})}
+ h2('Pontos de melhoria');
+ const weak=R.order.filter(s=>s.pct<=60);
+ if(weak.length)weak.forEach(s=>bullet(`${s.name}: ${fmt(s.pct)}% (${cls(s.pct)[1]})`));else txt('Todas as áreas estão acima de 60%.',{gap:2});
+ // plano
+ page();h2('Plano de ação sugerido por área');
+ R.order.forEach((s,r)=>{const tier=s.pct<=40?0:s.pct<=80?1:2,c=r<3?TOP[r]:[150,140,142];need(30);
+  d.setFillColor(...c);d.rect(M,y,CW,.8,'F');y+=3;
+  txt(`${r+1}º ${s.name} - ${fmt(s.pct)}%`,{size:11.5,bold:true,gap:.3});
+  txt(['Prioridade: estruturar a base','Prioridade: ganhar previsibilidade','Prioridade: escalar e otimizar'][tier],{size:9.5,color:MUTE,gap:1.5});
+  s.plan[tier].forEach((a,i)=>txt(`${i+1}. ${a}`,{x:M+3,w:CW-3,gap:.8}));
+  if(s.gaps.length){txt('Itens pendentes:',{size:9,bold:true,color:MUTE,x:M+3,gap:.3});s.gaps.forEach(g=>bullet(g.t+(g.a==='ns'?' (não sei)':''),{ind:3,size:8.8,c:[170,160,162]}))}
+  y+=3});
+ // nao sei
+ const nsAll=R.S.flatMap(s=>s.gaps.filter(g=>g.a==='ns').map(g=>({...g,n:s.short})));
+ h2(`Pontos sem visibilidade ("Não sei"): ${nsAll.length}`);
+ txt('Cada "Não sei" indica falta de dado ou de inteligência de gestão. Antes de agir, é preciso medir.',{size:9.5,color:MUTE,gap:2});
+ nsAll.forEach(g=>bullet(`${g.t} [${g.n}]`,{size:9.5,c:[200,140,0]}));
+ y+=4;txt('Pontuação: Sim = 1 ponto; Não e Não sei = 0. Maturidade geral = média dos 7 blocos. Perda de faturamento: estimativa do método Full Sales a partir das respostas, não um valor contábil.',{size:8,color:MUTE});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MUTE);d.text('Sistema Full Sales  |  Diagnóstico de maturidade comercial',M,291);d.text(i+' / '+n,W-M,291,{align:'right'})}
+ return d;
 }
+let sending=false;
 $('mailForm').addEventListener('submit',async e=>{
- e.preventDefault();
+ e.preventDefault();if(sending)return;
  const to=$('mailTo').value.trim(),msg=$('mailMsg'),b=$('bMail');
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){msg.textContent='Digite um e-mail válido.';$('mailTo').focus();return}
- const subj='Diagnóstico Sistema Full Sales'+(st.info&&st.info.emp?' – '+st.info.emp:'');
- const body=summary()+'\n\nO relatório completo em PDF está em anexo.';
- $('mailLink').href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
- b.disabled=true;b.textContent='Gerando PDF…';msg.textContent='';
- let saved=false;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)){msg.textContent='Digite um e-mail válido.';$('mailTo').focus();return}
+ sending=true;b.disabled=true;b.textContent='Enviando…';msg.textContent='Gerando o relatório e enviando para '+to+'…';
  try{
-  if(!dl&&window.claude)dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
-  pdfBlob=await makePdf();
-  if(dl){await dl.save({filename:'Diagnostico Full Sales'+(st.info&&st.info.emp?' - '+st.info.emp.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60):'')+'.pdf',data:pdfBlob});saved=true}
-  else{const u=URL.createObjectURL(pdfBlob),x=document.createElement('a');x.href=u;x.download='Diagnostico Full Sales'+(st.info&&st.info.emp?' - '+st.info.emp.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60):'')+'.pdf';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);saved=true}
- }catch(err){msg.textContent=err&&err.code==='declined'?'Download cancelado. Você pode tentar de novo.':'Não foi possível salvar o PDF aqui. O e-mail abaixo leva o resumo do resultado.'}
- b.disabled=false;b.textContent='Gerar PDF e enviar';
- $('step2Txt').textContent=saved?`PDF baixado. Abra o e-mail para ${to} e anexe o PDF que acabou de baixar.`:`Se o e-mail não abrir, envie para ${to} o resumo copiado pelo botão “Copiar resultado”.`;
- $('step2').classList.add('on');
+  const pdf=await makePdf(),b64=pdf.output('datauristring').split(',')[1],I=st.info||{};
+  const r=await fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,empresa:I.emp||'',nicho:I.nic||'',faturamento:I.fat||0,resumo:summary(),pdf:b64})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'falha');
+  msg.innerHTML='';msg.append('Pronto! O relatório em PDF foi enviado para ',Object.assign(document.createElement('b'),{textContent:to}),'. Confira a caixa de entrada (e o spam, por garantia).');
+  b.textContent='Enviado ✓';
+ }catch(err){msg.textContent='Não foi possível enviar agora. Tente novamente em instantes.';b.textContent='Enviar PDF por e-mail';b.disabled=false}
+ sending=false;
 });
 
 
