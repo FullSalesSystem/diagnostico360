@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico Full Sales</title>
+<meta name="claude:search" content="Diagnóstico de maturidade comercial em sete blocos, com respostas Sim, Não ou Não sei, uma pergunta por vez e barra de progresso. O relatório final mostra a roda do Sistema Full Sales com os três pilares mais críticos em vermelho, laranja e amarelo, ranking de gargalos, gráfico radar, pontos fortes, pontos de melhoria e plano de ação por área. Visual escuro e vermelho, como um assessment ou scorecard de vendas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: firme, de imersão comercial, direto.
+   IDEA: o painel de avaliação do próprio método — a roda Full Sales que acende onde dói.
+   PICTURE: a pergunta grande com três botões; no fim, a roda com notas e pódio de criticidade, radar e plano.
+   COLOUR/TYPE: preto espacial, vermelho #e8302f dominante, laranja e amarelo só para o 2º e 3º críticos; Saira.
+   LAYOUT: uma coluna no quiz; relatório em faixas: números, roda + ranking, radar + fortes/melhorias, plano. */
+:root{color-scheme:dark;--bg:#0b0709;--card:#151012;--line:#3a2a2d;--ink:#f4eeee;--mute:#b5a7a9;--red:#e8302f;--org:#ff7a1a;--yel:#ffc21a;--grn:#3ecf8e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse 80% 60% at 50% 105%,#5a0d10 0%,#2a0709 35%,transparent 70%),radial-gradient(ellipse at 50% 0%,#24141a 0%,var(--bg) 60%);background-color:var(--bg);background-attachment:fixed;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 64px}
+body:has(#sRes.on) .wrap{max-width:1280px}body:has(#sRes.on) .brand{display:none}
+.brand{text-align:center;letter-spacing:.32em;font-weight:400;font-size:15px;color:#e9e1e1;margin:0 0 clamp(20px,4vw,40px)}
+.brand b{font-weight:800;letter-spacing:.06em}.brand i{display:inline-block;width:12px;height:12px;background:var(--red);clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);margin-left:8px;vertical-align:middle}
+.screen{display:none}.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{min-height:48px;padding:12px 26px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+h3{font-size:20px;margin:0 0 14px;line-height:1.2}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="brand">SISTEMA <b>FULL SALES</b><i></i></p>
+
+<style>
+.intro{text-align:center}
+.intro h1{font:700 clamp(34px,6vw,52px)/1.05 'Saira Condensed',Saira,sans-serif;margin:0 0 14px;text-wrap:balance;text-transform:uppercase}
+.intro p{color:var(--mute);max-width:58ch;margin:0 auto 26px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 28px;padding:0;list-style:none}
+.pills li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;background:#140f11}
+.resume{margin-top:12px}
+</style>
+<section class="screen intro on" id="sIntro">
+  <h1>Diagnóstico de maturidade comercial</h1>
+  <p id="introTxt">Responda com sinceridade: Sim, Não ou Não sei. No final você recebe o relatório com a maturidade de cada área, os gargalos mais críticos e um plano de ação sugerido.</p>
+  <ul class="pills" id="pills"></ul>
+  <style>
+  .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto 22px;text-align:left}
+  @media(max-width:700px){.info{grid-template-columns:minmax(0,1fr)}}
+  .info label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+  .info input{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#140f11;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .info input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+  .info input.err{border-color:var(--red)}
+  .ierr{color:#ff8a8a;font-size:14px;margin:-8px 0 14px}.ierr:empty{display:none}
+  </style>
+  <div class="info">
+    <div><label for="iEmp">Nome da empresa</label><input id="iEmp" autocomplete="organization" placeholder="Ex.: Empresa X"></div>
+    <div><label for="iFat">Faturamento médio mensal</label><input id="iFat" inputmode="numeric" placeholder="R$ 150.000"></div>
+    <div><label for="iNic">Nicho</label><input id="iNic" list="nichos" placeholder="Ex.: Educação"></div>
+  </div>
+  <datalist id="nichos"><option>Educação / Infoprodutos</option><option>Serviços B2B</option><option>Saúde e Estética</option><option>Imobiliário</option><option>Tecnologia / SaaS</option><option>Consultoria e Mentoria</option><option>Varejo / E-commerce</option><option>Indústria</option><option>Advocacia</option><option>Finanças e Seguros</option></datalist>
+  <p class="ierr" id="iErr" role="alert"></p>
+  <button class="btn" id="bStart">Começar diagnóstico</button>
+  <div class="resume" id="resumeBox"></div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.top strong{color:var(--ink);font-weight:600}
+.bar{height:6px;background:#2a2023;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar span{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:clamp(26px,5vw,44px)}
+.dots div{font-size:12px;color:#7d6e71;line-height:1.2;text-align:center}
+.dots div i{display:block;height:5px;border-radius:9px;background:#2a2023;margin-bottom:6px}
+.dots div.done{color:var(--mute)}.dots div.done i{background:#8d1d1d}
+.dots div.cur{color:#fff;font-weight:700}.dots div.cur i{background:var(--red)}
+@media(max-width:600px){.dots div span{display:none}}
+.gate{text-align:center;background:radial-gradient(ellipse at 50% 0%,#4a0f12,#141012 70%);border:1px solid #6b1a1c;border-radius:22px;padding:clamp(28px,6vw,60px) clamp(20px,5vw,48px);box-shadow:0 30px 80px -30px #e8302f88}
+.gate .done{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--grn);font-weight:600;margin:0 0 18px;background:#0f1a14;border:1px solid #1f4a33;border-radius:99px;padding:6px 14px}
+.gate .k{font:700 clamp(15px,2vw,18px) Saira,sans-serif;letter-spacing:.2em;padding-left:.2em;text-align:center;color:var(--red);margin:0 auto 6px}
+.gate h2{font:700 clamp(30px,5vw,50px)/1.04 'Saira Condensed',Saira,sans-serif;text-transform:uppercase;margin:0 0 14px;text-wrap:balance}
+.gate p{color:var(--mute);margin:0 auto 26px;max-width:52ch}
+.gate .num{font:800 clamp(80px,14vw,140px)/.9 'Saira Condensed',sans-serif;color:transparent;-webkit-text-stroke:2px var(--red);margin:0 0 6px}
+.qcard{background:linear-gradient(180deg,#1d1719,#141012);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,48px);box-shadow:0 0 0 1px #000,0 30px 80px -30px #e8302f55}
+.qn{font-size:14px;color:var(--red);font-weight:700;margin:0 0 8px}
+.qt{font-size:clamp(22px,3.6vw,32px);line-height:1.2;font-weight:600;margin:0 0 clamp(24px,4vw,36px);text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opt{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#120d0f;font-weight:700;font-size:18px;letter-spacing:.04em;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#8d1d1d}.opt.sel{border-color:var(--red);background:#3a0c0e}
+.opt small{display:block;font-weight:400;font-size:12px;color:var(--mute);letter-spacing:0}
+.nav{display:flex;justify-content:space-between;margin-top:20px;gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.opt{min-height:56px}}
+</style>
+<section class="screen" id="sQuiz">
+  <div class="top"><span>Bloco <strong id="bNum">1</strong> de 7 · <strong id="bName"></strong></span><span id="qCount"></span></div>
+  <div class="bar"><span id="barFill"></span></div>
+  <div class="dots" id="dots"></div>
+  <div class="gate" id="gate" hidden></div>
+  <div class="qcard" id="qcard">
+    <p class="qn" id="qn"></p>
+    <p class="qt" id="qt"></p>
+    <div class="opts">
+      <button class="opt" data-v="sim">SIM<small>tecla 1</small></button>
+      <button class="opt" data-v="nao">NÃO<small>tecla 2</small></button>
+      <button class="opt" data-v="ns">NÃO SEI<small>tecla 3</small></button>
+    </div>
+  </div>
+  <div class="nav"><button class="btn ghost" id="bBack">← Voltar</button><button class="btn ghost" id="bSkipEnd" hidden>Ver resultado →</button></div>
+</section>
+
+<style>
+.rhead{text-align:center;margin-bottom:22px}
+.rhead h2{font:700 clamp(32px,5vw,48px)/1.05 'Saira Condensed',Saira,sans-serif;margin:0 0 8px;text-transform:uppercase}
+.rhead p{color:var(--mute);margin:0}
+.kpis{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .v{font:700 clamp(34px,5vw,52px)/1 'Saira Condensed',sans-serif;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.kpi.main{background:linear-gradient(135deg,#3a0c0e,#151012 70%);border-color:#6b1a1c}
+.kpi .s{font-size:14px;color:var(--mute)}
+.cls{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:3px 12px;background:var(--c);color:#140b0b}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.main{grid-column:1/-1}}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;margin-bottom:26px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,26px);margin-bottom:26px}
+@media(max-width:900px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}}
+.wheel svg,.radar svg{width:100%;height:auto;display:block;overflow:visible}
+.wheel{max-width:620px;margin:0 auto 8px}.radar{max-width:520px;margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.row{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:11px 16px;margin-bottom:8px}
+.rtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pos{font:700 22px 'Saira Condensed',sans-serif;color:var(--c);width:32px}
+.rname{font-weight:700;flex:1 1 180px;line-height:1.25}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--c);color:#140b0b;white-space:nowrap}
+.score{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:9px;background:#2a2023;margin:8px 0 4px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--c)}
+.sub{font-size:13px;color:var(--mute)}
+.fl{list-style:none;margin:0 0 18px;padding:0}
+.fl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2a2023}
+.fl li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:15px;margin:0 0 18px}
+.ns ul{columns:2 320px;column-gap:28px;margin:0;padding-left:20px}
+.ns li{break-inside:avoid;margin:0 0 8px}.ns li span{display:block;font-size:12px;color:var(--mute)}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.pcard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:18px 20px}
+.pcard h4{margin:0 0 4px;font-size:18px;line-height:1.25}
+.pcard ol{margin:12px 0 0;padding-left:20px}.pcard li{margin:0 0 6px}
+.pcard details{margin-top:10px;font-size:14px}
+.pcard summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.pcard details li{margin:3px 0}.pcard details li em{font-style:normal;font-size:12px;color:var(--yel);margin-left:6px}
+.sec{margin:34px 0 14px;font:700 clamp(24px,3vw,30px)/1.1 'Saira Condensed',sans-serif;text-transform:uppercase}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px}
+.note{text-align:center;color:var(--mute);font-size:13px;margin-top:18px}
+</style>
+<section class="screen" id="sRes">
+  <style>
+  .mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:linear-gradient(90deg,#3a0c0e,#1a1214);border:1px solid #6b1a1c;border-radius:18px;padding:14px 18px;margin-bottom:26px}
+  .mail .t{flex:1 1 240px;font-weight:600;line-height:1.3}.mail .t small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+  .mail input{flex:1 1 240px;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#0f0b0c;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .mail input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+  .mail .msg{flex-basis:100%;font-size:14px;color:var(--mute);margin:0}.mail .msg:empty{display:none}
+  .mail .msg a{color:#fff;font-weight:700}
+  .mail .step2{flex-basis:100%;display:none;gap:10px 14px;align-items:center;flex-wrap:wrap}
+  .mail .step2.on{display:flex}
+  .mail a.btn{text-decoration:none;display:inline-flex;align-items:center}
+  </style>
+  <form class="mail" id="mailForm" novalidate>
+    <div class="t">Receba seu resultado por e-mail<small>Geramos o PDF do relatório e abrimos o e-mail para você enviar a si mesmo.</small></div>
+    <input type="email" id="mailTo" placeholder="seu@email.com" autocomplete="email" aria-label="Seu e-mail" required>
+    <button class="btn" id="bMail" type="submit">Gerar PDF e enviar</button>
+    <div class="step2" id="step2"><a class="btn" id="mailLink" href="#">Abrir meu e-mail</a><span class="sub" id="step2Txt"></span></div>
+    <p class="msg" id="mailMsg" role="status"></p>
+  </form>
+  <div id="report">
+  <div class="rhead"><h2>Sistema Full Sales</h2><p>Relatório de maturidade comercial</p><p id="infoLine" style="margin-top:6px;color:var(--ink);font-weight:600"></p><p id="simTag" hidden style="display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#140b0b;background:var(--yel);border-radius:99px;padding:4px 14px">Simulação com respostas de exemplo</p></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div><div class="wheel"><svg id="wheel" viewBox="0 0 700 700" role="img" aria-label="Roda Full Sales com a nota de cada área"></svg></div>
+      <div class="legend"><span style="--c:var(--red)">1º mais crítico</span><span style="--c:var(--org)">2º mais crítico</span><span style="--c:var(--yel)">3º mais crítico</span><span style="--c:#3a3336">demais áreas</span></div></div>
+    <div><h3>Ranking de gargalos: do pior para o melhor</h3><div id="rank"></div></div>
+  </div>
+  <style>
+  .cost{background:linear-gradient(160deg,#2a080a,#120d0f 60%);border:1px solid #6b1a1c;border-radius:22px;padding:clamp(18px,3vw,32px);margin-bottom:26px}
+  .chead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 28px;align-items:end;margin-bottom:22px}
+  @media(max-width:760px){.chead{grid-template-columns:minmax(0,1fr)}}
+  .chead h3{font:700 clamp(26px,3.6vw,38px)/1.05 'Saira Condensed',Saira,sans-serif;text-transform:uppercase;margin:0 0 8px}
+  .big{font:800 clamp(44px,7vw,76px)/1 'Saira Condensed',sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+  .big small{display:block;font:500 14px Saira,sans-serif;color:var(--mute);margin-top:6px}
+  .rev label{display:block;margin-top:14px;font-size:14px;color:var(--mute);margin-bottom:6px}
+  .rev input{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#0f0b0c;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .rev input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+  .money{margin-top:10px;font-weight:700;color:#fff;line-height:1.35}.money:empty{display:none}.money span{color:var(--red)}
+  .gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media(max-width:1000px){.gl{grid-template-columns:minmax(0,1fr)}}
+  .gc{background:#0f0b0c;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:18px 20px}
+  .gc .lv{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+  .gc h4{margin:0 0 4px;font-size:18px;line-height:1.25}
+  .gc .ls{font:700 30px 'Saira Condensed',sans-serif;color:var(--c);margin:8px 0 2px}.gc .ls small{font:500 13px Saira,sans-serif;color:var(--mute);margin-left:6px}
+  .gc ul{margin:12px 0 0;padding-left:18px}.gc li{margin:0 0 8px;line-height:1.4}
+  .gl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}
+  .gl2 .gc{padding:14px 16px}.gl2 .gc .ls{font-size:24px}.gl2 .gc li{font-size:14px}
+  </style>
+  <div class="cost">
+    <div style="margin-bottom:18px"><h3 style="font:700 clamp(26px,3.6vw,38px)/1.05 'Saira Condensed',Saira,sans-serif;text-transform:uppercase;margin:0 0 8px">O que seus gargalos estão custando</h3><p class="sub" style="margin:0" id="costSub"></p></div>
+    <style>.lk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}@media(max-width:760px){.lk{grid-template-columns:minmax(0,1fr)}}
+    .lk>div{background:#0f0b0c;border:1px solid #6b1a1c;border-radius:16px;padding:18px 20px}.lk .l{font-size:14px;color:var(--mute);font-weight:600}
+    .lk .v{white-space:nowrap;font:800 clamp(30px,3.6vw,48px)/1.05 'Saira Condensed',sans-serif;color:var(--red);margin:6px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.lk .s{font-size:13px;color:var(--mute)}</style>
+    <div class="lk" id="lk"></div>
+    <div class="gl" id="gTop"></div>
+    <div class="gl2" id="gl2"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Radar de maturidade comercial</h3><div class="radar"><svg id="radar" viewBox="-70 0 640 530" role="img" aria-label="Gráfico radar de maturidade por área"></svg></div></div>
+    <div class="card"><h3>Pontos fortes</h3><div id="fortes"></div><h3>Pontos de melhoria</h3><div id="melhoria"></div></div>
+  </div>
+  <div class="card ns"><h3 id="nsTitle">Pontos sem visibilidade (“Não sei”)</h3><p class="sub" style="margin:-6px 0 14px">Cada “Não sei” indica falta de dado ou de inteligência de gestão. Antes de agir, é preciso medir.</p><div id="nsList"></div></div>
+  <h2 class="sec">Plano de ação sugerido por área</h2>
+  <div class="plan" id="plan"></div>
+  <p class="note" id="pdfFoot" hidden></p>
+  </div>
+  <div class="acts">
+    <button class="btn" id="bCopy">Copiar resultado</button>
+    <button class="btn ghost" id="bReview">Revisar respostas</button>
+    <button class="btn ghost" id="bRestart">Novo diagnóstico</button>
+  </div>
+  <p class="note">Sim = 1 ponto; Não e Não sei = 0. Maturidade geral = média dos percentuais dos sete blocos (todos com o mesmo peso). Perda de faturamento: estimativa do método Full Sales a partir das respostas, não um valor contábil.</p>
+</section>
+</div>
+
+<script>
+{
+const P=[
+ {name:'RH, Contratação e Desenvolvimento',short:'RH',w:.12,imp:["Cada contratação errada custa meses de salário, treinamento e leads queimados — e você repete o mesmo erro na próxima vaga.", "Rotatividade alta significa pagar para formar vendedores que vão performar no seu concorrente.", "Sem plano de carreira e variável, os bons saem primeiro e os medianos ficam para sempre.", "O dono vira RH, treinador e vendedor ao mesmo tempo — e a empresa nunca cresce além dele."],lines:['RH E','CONTRATAÇÃO'],q:['Você tem feito contratações comerciais precisas?','O seu processo tem retido talentos comerciais?','Você possui um processo seletivo dividido em etapas claras?','Você possui um plano de carreira claro para seus colaboradores?','Você possui um plano de cargos e salários?','Você possui um processo de onboarding passo a passo para cada novo colaborador?','Você possui um processo para acompanhar o aprendizado dos colaboradores?','Você consegue manter uma baixa rotatividade no seu time comercial?','Você possui um processo estruturado para realizar entrevistas?','Você possui critérios objetivos de competência para contratação, independentemente de indicação?','Você avalia o perfil comportamental dos candidatos?','Você alinha as expectativas e a cultura da empresa com os colaboradores comerciais?','Você pré-qualifica seus candidatos através de provas e pré-treinamentos?','Você sabe quanto tempo um novo vendedor leva para atingir a meta comercial (Ramp-up)?','Você possui um modelo de remuneração variável que estimula a alta performance?','Você possui critérios claros para promover ou desligar um colaborador?','Você realiza reuniões individuais (1:1) com seus colaboradores?','Você possui um processo de formação de novas lideranças comerciais?','Você possui indicadores de performance individuais por colaborador?','Você consegue atrair bons profissionais comerciais sem depender de indicações?','Você possui uma cultura comercial de alta performance claramente estabelecida?','Você possui um banco de talentos ativo, mesmo quando não está contratando?'],
+  plan:[['Desenhar o processo seletivo por etapas: triagem, entrevista estruturada, teste comportamental e prova prática.','Criar o onboarding do novo colaborador com trilha dos primeiros 30 dias.','Definir cargos, salários e remuneração variável ligada à meta.'],['Implantar 1:1 periódicos e indicadores individuais de performance.','Medir o ramp-up dos novos vendedores e manter um banco de talentos ativo.','Formalizar plano de carreira e critérios de promoção e desligamento.'],['Criar um programa de formação de novas lideranças comerciais.','Fortalecer a marca empregadora para atrair talentos sem depender de indicação.','Revisar a cultura de alta performance a cada trimestre.']]},
+ {name:'Farmer, Monetização da Base e Experiência do Cliente',short:'Farmer',w:.12,imp:["Você paga caro para conquistar cada cliente e deixa ele ir embora sem comprar de novo.", "Sem medir churn e LTV, a empresa vaza dinheiro todo mês e ninguém percebe até o caixa apertar.", "Cada cliente que não indica é um lead que você continua comprando em anúncio.", "O concorrente vende para a sua base aquilo que você nunca ofereceu."],lines:['FARMER E','MONETIZAÇÃO','DA BASE'],q:['Você possui um processo passo a passo de boas-vindas e recepção (Onboarding) de cada cliente?','Você possui um processo de indicação ativa realizado pelo seu time comercial?','Você possui embaixadores ativos gerando negócios frequentemente?','Você possui uma estratégia de revenda e ascensão de clientes?','Você possui diferentes produtos ou serviços para monetizar sua base de clientes?','Você possui produtos ou serviços estruturados para recompra ou renovação?','Você possui uma estratégia validada para injeção de caixa através da sua base de clientes?','Você possui um profissional ou time responsável pela monetização da sua base de clientes (Farmer)?','Você sabe quanto um cliente gera de receita durante todo o relacionamento com sua empresa (LTV)?','Você possui um processo de reativação de clientes antigos?','Você possui um processo comercial de renovação antes do vencimento dos contratos?','Você acompanha mensalmente sua taxa de cancelamento (Churn)?','Você possui um processo para identificar clientes com potencial de ascensão?','Você mede frequentemente o nível de satisfação dos seus clientes (NPS)?','Você possui metas comerciais específicas para monetização da sua base de clientes?','Você possui um processo de prevenção de cancelamentos?','Você sabe qual percentual do seu faturamento vem da sua própria base de clientes?'],
+  plan:[['Criar o onboarding do cliente passo a passo.','Medir churn mensal e NPS.','Montar um processo de indicação ativa logo após a venda.'],['Designar um Farmer com metas próprias de monetização da base.','Estruturar renovação antes do vencimento e prevenção de cancelamentos.','Calcular o LTV e o percentual do faturamento que vem da base.'],['Criar um programa de embaixadores que gere negócios recorrentes.','Mapear clientes com potencial de ascensão e rodar campanhas de injeção de caixa.','Reativar clientes antigos com ofertas específicas.']]},
+ {name:'Vendas e Closers',short:'Closers',w:.12,imp:["Leads caros chegam à reunião e morrem na mão de um vendedor sem script, sem treino e sem acompanhamento.", "Sem forecast, você só descobre que não bateu a meta quando o mês já acabou.", "O faturamento depende de você ou do seu melhor vendedor: se um dos dois para, a empresa para.", "Desconto sem política é margem jogada fora em cada negociação."],lines:['VENDAS E','CLOSERS'],q:['O seu time possui uma taxa de conversão compatível com a meta e o modelo comercial da empresa?','Você possui um processo constante de treinamento de vendas?','Você possui uma apresentação comercial empresarial bem construída?','Você possui um script de vendas completo para seu time de closers?','Você possui uma explicação gravada dos seus produtos ou serviços para treinamento interno?','Você possui um treinamento inicial estruturado para closers?','Você acompanha as métricas de conversão individualmente por closer?','Você tem clareza do dimensionamento necessário de reuniões por closer?','Você possui um CRM com pipeline de vendas devidamente alimentado pelo time comercial?','Você trabalha semanalmente a mentalidade do seu time de vendas?','Você possui um processo de vendas documentado em um Playbook Comercial?','Você possui um processo de gravação e auditoria das reuniões comerciais?','Você realiza roleplays de vendas frequentemente com seus closers?','Você possui uma matriz de objeções comerciais?','Você possui um processo de follow-up para clientes que não compraram na primeira reunião?','Você possui um processo para garantir a presença dos decisores nas reuniões comerciais?','Você consegue prever seu faturamento antes do encerramento do mês (Forecast)?','Você possui uma política comercial clara de descontos e condições de pagamento?','Você sabe quais são os principais motivos de perda de vendas da sua empresa?','Você acompanha o ticket médio individual de cada vendedor?','Você acompanha a geração de caixa individual de cada vendedor?','Você possui metas comerciais desdobradas em indicadores diários, semanais e mensais?','Você possui uma liderança comercial capaz de desenvolver novos vendedores?','Você possui um processo de recuperação de propostas comerciais perdidas?','Seu time comercial consegue bater a meta sem a sua participação nas vendas?','Se o seu melhor vendedor sair hoje, você consegue manter o faturamento da empresa?','Você consegue identificar diariamente se o seu time está no ritmo necessário para bater a meta do mês?'],
+  plan:[['Documentar script, apresentação comercial e matriz de objeções.','Colocar todo o time no CRM com o pipeline alimentado diariamente.','Criar o treinamento inicial de closers, com o produto explicado em vídeo.'],['Desdobrar a meta em indicadores diários, semanais e mensais.','Gravar e auditar reuniões e fazer roleplays frequentes.','Acompanhar conversão, ticket médio e caixa por closer.'],['Consolidar o Playbook Comercial e o forecast mensal.','Reduzir a dependência do dono e do melhor vendedor.','Formar uma liderança comercial que desenvolva novos closers.']]},
+ {name:'Pré-vendas e Prospecção',short:'Pré-vendas',w:.12,imp:["Lead que não é chamado em minutos esfria — e o dinheiro do marketing vai direto para o lixo.", "Agenda vazia ou lotada de reuniões desqualificadas: o closer perde tempo e a conversão despenca.", "Sem métricas de agendamento e comparecimento, você não sabe em que ponto o funil está sangrando.", "Leads antigos parados no CRM são dinheiro já pago e esquecido."],lines:['PRÉ-VENDAS E','PROSPECÇÃO'],q:['Você possui um processo de follow-up em diferentes estágios?','Você possui um treinamento inicial estruturado para SDRs?','Você treina diariamente seu time de pré-vendas através de roleplays?','Você realiza o primeiro contato com o lead imediatamente após sua entrada?','Você possui um processo estruturado de reminder para aumentar o comparecimento às reuniões?','Você realiza social selling através das interações nas redes sociais?','Você possui uma operação de prospecção outbound com profissionais responsáveis por essa atividade?','Você possui um processo mensal de repescagem de leads?','Você possui uma matriz para reversão de reflexos, dispensas e objeções?','Você acompanha diariamente e semanalmente as métricas de agendamento?','Você acompanha diariamente e semanalmente as métricas de comparecimento?','Você tem clareza de quantos leads um SDR consegue atender diariamente?','Você possui um CRM com pipeline de pré-vendas?','Você trabalha semanalmente a mentalidade do seu time de pré-vendas?','Você possui um perfil de cliente ideal (ICP) claramente definido?','Você possui critérios objetivos de qualificação de leads?','Você possui um script de qualificação e agendamento documentado?','Você acompanha a taxa de conversão em vendas das reuniões geradas por cada SDR?','Você possui uma estratégia de overbooking para maximizar a ocupação da agenda dos closers?','Você possui um processo de reagendamento de clientes que não compareceram às reuniões?','Você acompanha o tempo médio de primeiro contato com o lead?','Você possui um processo de auditoria das ligações dos SDRs?','Você possui uma estratégia de prospecção ativa da sua base de leads antigos?','Você sabe quantos leads precisa gerar para atingir sua meta comercial?','Você possui metas individuais por canal de prospecção?','Você possui um processo de alinhamento entre marketing, pré-vendas e vendas?','Você acompanha o percentual de reuniões desqualificadas pelo time de vendas?'],
+  plan:[['Definir o ICP e critérios objetivos de qualificação.','Documentar o script de qualificação e agendamento e o follow-up por estágio.','Fazer o primeiro contato imediatamente após a entrada do lead.'],['Acompanhar agendamento e comparecimento todos os dias.','Estruturar reminder, reagendamento e repescagem mensal.','Treinar SDRs com roleplay diário e auditar as ligações.'],['Abrir operação outbound e social selling com metas por canal.','Usar overbooking para ocupar a agenda dos closers.','Alinhar marketing, pré-vendas e vendas com critérios de reunião qualificada.']]},
+ {name:'Produtos, Ofertas e Esteira de Valor',short:'Produtos',w:.12,imp:["Com uma única oferta, cada cliente vale uma venda só — e o custo de aquisição come a margem.", "Sem escada de valor, o cliente cresce e compra o próximo passo com outra empresa.", "Preço baseado em custo te joga na guerra de preço e transforma você em commodity.", "Sem saber a margem de cada produto, você pode estar vendendo mais e lucrando menos."],lines:['PRODUTOS E','ESTEIRA DE','VALOR'],q:['Você possui um produto ou serviço High Ticket adequado ao seu mercado?','Você possui um produto de entrada de baixo ticket para adquirir novos clientes?','Você possui um produto que consegue vender sem depender de investimento em anúncios?','Você possui uma oferta premium que permite maximizar o valor gerado por cliente?','Você possui uma escada de valor que mantém o cliente dentro do seu ecossistema?','Você possui uma oferta comercial validada e documentada?','Você possui um diferencial competitivo claramente percebido pelos seus clientes?','Você sabe a margem de contribuição de cada produto da sua empresa?','Você possui um produto ou serviço de receita recorrente?','Você possui uma estratégia de cross-sell (venda de produtos complementares)?','Você possui uma estratégia de downsell para clientes que não compram sua oferta principal?','Você possui uma estratégia de upsell para aumentar o ticket médio?','Você consegue dobrar o volume de vendas sem comprometer a qualidade da entrega?','Você possui uma estratégia de precificação baseada em valor percebido e não apenas em custo?','Você sabe qual produto da sua esteira gera mais lucro para sua empresa?','Você possui uma oferta de entrada capaz de pagar o custo de aquisição do cliente?','Você possui uma estratégia para aumentar o ticket médio sem aumentar o custo de aquisição?'],
+  plan:[['Validar e documentar a oferta principal e o seu diferencial.','Calcular a margem de contribuição de cada produto.','Precificar pelo valor percebido, não só pelo custo.'],['Criar um produto de entrada que pague o custo de aquisição.','Montar a escada de valor com upsell, cross-sell e downsell.','Incluir um produto de receita recorrente.'],['Lançar uma oferta premium ou high ticket.','Garantir capacidade de entrega para dobrar o volume.','Priorizar na esteira o produto que gera mais lucro.']]},
+ {name:'Funis de Marketing e Canais de Aquisição',short:'Funis',w:.12,imp:["Você investe em marketing sem saber o CAC: pode estar pagando para vender no prejuízo.", "Dependência de um único canal: se o algoritmo muda, o faturamento cai no mesmo dia.", "Sem rastrear a origem das vendas, você corta o que funciona e escala o que dá prejuízo.", "Sem nutrição, o lead que não compra hoje compra do concorrente amanhã."],lines:['FUNIS E','CANAIS DE','AQUISIÇÃO'],q:['Você possui seu time comercial conectado aos seus funis de marketing?','Você possui funis 100% comerciais?','Você possui funis de marketing empilhados e conectados com seu comercial?','Você tem clareza das métricas de cada um dos seus funis?','Se o seu principal funil parar de funcionar hoje, sua empresa consegue continuar vendendo?','Você possui indicadores que comprovam o retorno financeiro dos seus funis?','Você utiliza mais de uma fonte de tráfego nos seus funis?','Você consegue converter em vendas leads que ainda não conheciam sua marca?','Você sabe exatamente o seu custo de aquisição de clientes (CAC)?','Você sabe quanto tempo leva para recuperar o investimento na aquisição de um cliente (Payback)?','Você acompanha o custo por reunião realizada?','Você acompanha a taxa de conversão em vendas por canal de aquisição?','Você sabe qual canal de aquisição gera mais lucro para sua empresa?','Você possui uma estratégia de geração de demanda que não depende de tráfego pago?','Você possui um processo constante de criação e validação de novos funis?','Você consegue aumentar o investimento em marketing sem comprometer sua lucratividade?','Você possui uma estratégia de nutrição de leads que ainda não estão prontos para comprar?','Você consegue rastrear a origem de cada venda realizada?','Você possui metas de marketing construídas a partir das metas comerciais?','Você sabe exatamente quanto precisa investir em marketing para atingir sua meta de faturamento?','Você possui pelo menos três canais de aquisição de clientes validados?'],
+  plan:[['Calcular CAC, payback e custo por reunião.','Rastrear a origem de cada venda.','Conectar o time comercial aos funis que já existem.'],['Validar pelo menos três canais de aquisição.','Medir conversão e lucro por canal.','Criar uma nutrição para leads que ainda não estão prontos.'],['Construir as metas de marketing a partir da meta comercial.','Criar e validar novos funis continuamente.','Escalar o investimento mantendo a lucratividade e gerar demanda orgânica.']]},
+ {name:'Liderança, Gestão e Inteligência Comercial',short:'Gestão',w:.12,imp:["Decisões no achismo: os problemas aparecem no extrato bancário, não no dashboard.", "Sem rituais e indicadores, o time trabalha muito, entrega pouco e ninguém é cobrado.", "Você não consegue se ausentar: a empresa virou um emprego caro que você criou para si mesmo.", "Crescer sem planejamento e orçamento multiplica o caos, não o lucro."],lines:['LIDERANÇA','E GESTÃO'],q:['Você possui um planejamento comercial anual?','Você possui um orçamento comercial definido?','Você possui um organograma comercial com papéis e responsabilidades claras?','Você possui rituais de gestão comercial diários, semanais e mensais?','Você possui um dashboard comercial atualizado diariamente?','Você sabe exatamente qual é o maior gargalo da sua operação comercial hoje?','Você possui uma estratégia de dimensionamento do time comercial baseada na meta de faturamento?','Você sabe exatamente quanto custa manter toda a sua operação comercial?','Você sabe quanto cada colaborador comercial gera de receita para sua empresa?','Você possui uma estratégia de crescimento comercial para os próximos 12 meses?','Você utiliza inteligência artificial para automatizar processos comerciais?','Você utiliza inteligência artificial para avaliar a qualidade dos atendimentos comerciais?','Você possui uma liderança comercial que toma decisões baseadas em dados e não em percepções?','Você consegue se ausentar da empresa por 30 dias sem comprometer o resultado comercial?','Você possui uma operação comercial preparada para dobrar o faturamento nos próximos 12 meses?'],
+  plan:[['Definir o organograma comercial com papéis e responsabilidades.','Criar um dashboard comercial atualizado diariamente.','Implantar rituais de gestão diários, semanais e mensais.'],['Fazer o planejamento e o orçamento comercial anual.','Dimensionar o time a partir da meta de faturamento.','Medir o custo da operação e a receita por colaborador.'],['Usar IA para automatizar processos e auditar atendimentos.','Preparar a operação para dobrar o faturamento em 12 meses.','Tirar o dono da operação: 30 dias fora sem impacto no resultado.']]}
+];
+const Q=[];P.forEach((p,b)=>p.q.forEach((t,i)=>Q.push({b,i,t})));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='fullsales-diag-v2';
+let st={ans:{},cur:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ans)st=s}catch(e){}
+let SIM=false;
+const save=()=>{if(SIM)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)};
+const answered=()=>Object.keys(st.ans).length;
+
+$('pills').innerHTML=P.map((p,i)=>`<li>${i+1}. ${p.name} · ${p.q.length}</li>`).join('');
+$('introTxt').textContent=`São ${Q.length} perguntas em 7 blocos. Responda com sinceridade: Sim, Não ou Não sei. No final você recebe o relatório com a maturidade de cada área, os gargalos mais críticos e um plano de ação sugerido.`;
+if(answered()>0){const done=answered()>=Q.length;$('resumeBox').innerHTML=`<button class="btn ghost" id="bResume">${done?'Ver último resultado':'Continuar de onde parou ('+answered()+'/'+Q.length+')'}</button>`;$('bResume').onclick=()=>{if(!(st.info&&st.info.emp&&st.info.fat&&st.info.nic)){const emp=$('iEmp').value.trim(),nic=$('iNic').value.trim(),fat=Number($('iFat').value.replace(/\D/g,''));if(!emp||!nic||!fat){$('bStart').click();return}st.info={emp,nic,fat};save()}done?result():quiz()}}
+const money0=el=>{const d=el.value.replace(/\D/g,'');el.value=d?'R$ '+Number(d).toLocaleString('pt-BR'):''};
+$('iFat').addEventListener('input',()=>money0($('iFat')));
+document.querySelectorAll('.info input').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('err');if(![...document.querySelectorAll('.info input')].some(x=>x.classList.contains('err')))$('iErr').textContent=''}));
+if(st.info){$('iEmp').value=st.info.emp||'';$('iNic').value=st.info.nic||'';$('iFat').value=st.info.fat?'R$ '+Number(st.info.fat).toLocaleString('pt-BR'):''}
+$('bStart').onclick=()=>{
+ const emp=$('iEmp').value.trim(),nic=$('iNic').value.trim(),fat=Number($('iFat').value.replace(/\D/g,''));
+ const miss=[[!emp,'iEmp'],[!fat,'iFat'],[!nic,'iNic']].filter(x=>x[0]);
+ document.querySelectorAll('.info input').forEach(i=>i.classList.remove('err'));
+ if(miss.length){miss.forEach(m=>$(m[1]).classList.add('err'));$('iErr').textContent='Preencha nome da empresa, faturamento médio e nicho para começar.';$(miss[0][1]).focus();return}
+ $('iErr').textContent='';st={ans:{},cur:0,info:{emp,nic,fat}};save();quiz()};
+
+function quiz(){if(!answered()&&st.cur===0)st.gate=0;show('sQuiz');render()}
+function gate(b){
+ const p=P[b],prev=b>0?P[b-1]:null;
+ $('gate').innerHTML=`${prev?`<div><p class="done">✓ Bloco ${b} concluído · ${esc(prev.name)}</p></div>`:''}<p class="k">${prev?'PRÓXIMO BLOCO':'PRIMEIRO BLOCO'}</p><div class="num">${b+1}</div><h2>${esc(p.name)}</h2><p>Bloco ${b+1} de 7 · ${p.q.length} perguntas. ${prev?'Respire e siga no mesmo ritmo: responda com sinceridade.':'Responda com sinceridade: Sim, Não ou Não sei.'}</p><button class="btn" id="bGo">Começar bloco ${b+1} →</button>`;
+ $('bGo').onclick=()=>{st.gate=null;save();render();window.scrollTo(0,0)};
+ setTimeout(()=>{try{$('bGo').focus()}catch(e){}},50);
+}
+function render(){
+ const q=Q[st.cur],p=P[q.b];
+ $('bNum').textContent=q.b+1;$('bName').textContent=p.name;
+ $('qCount').textContent=`Pergunta ${st.cur+1} de ${Q.length}`;
+ $('barFill').style.width=(answered()/Q.length*100)+'%';
+ $('dots').innerHTML=P.map((x,i)=>`<div class="${i<q.b?'done':i===q.b?'cur':''}"><i></i><span>${i<q.b?'✓ ':''}${x.short}</span></div>`).join('');
+ const g=st.gate!=null;$('gate').hidden=!g;$('qcard').hidden=g;
+ if(g)gate(q.b);
+ $('qn').textContent=`${q.i+1}/${p.q.length}`;
+ $('qt').textContent=q.t;
+ document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o.dataset.v===st.ans[st.cur]));
+ $('bBack').style.visibility=st.cur===0?'hidden':'visible';
+ $('bSkipEnd').hidden=answered()<Q.length;
+}
+let lock=false;
+function pick(v){if(lock)return;st.ans[st.cur]=v;save();
+ document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o.dataset.v===v));
+ lock=true;setTimeout(()=>{lock=false;
+  const next=Q.findIndex((_,i)=>i>st.cur&&!st.ans[i]),any=Q.findIndex((_,i)=>!st.ans[i]);
+  const go=i=>{if(Q[i].b!==Q[st.cur].b&&Q[i].b>Q[st.cur].b)st.gate=Q[i].b;st.cur=i;save();render();window.scrollTo(0,0)};
+  if(next>-1)go(next);else if(any>-1)go(any);else{st.gate=null;result()}},220)}
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>pick(o.dataset.v));
+$('bBack').onclick=()=>{if(st.cur>0){st.gate=null;st.cur--;save();render()}};
+$('bSkipEnd').onclick=()=>result();
+document.addEventListener('keydown',e=>{if(!$('sQuiz').classList.contains('on'))return;
+ if(st.gate!=null){if(e.key==='Enter'&&document.activeElement!==$('bGo'))$('bGo').click();return}
+ const m={'1':'sim','2':'nao','3':'ns'}[e.key];if(m)pick(m);else if(e.key==='ArrowLeft')$('bBack').click()});
+
+const CLS=[[20,'Comercial crítico','#e8302f'],[40,'Comercial reativo','#ff7a1a'],[60,'Comercial em estruturação','#ffc21a'],[80,'Comercial estruturado','#9bd35a'],[90,'Comercial de alta performance','#3ecf8e'],[100,'Excelência comercial','#35c7e8']];
+const cls=p=>CLS.find(c=>p<=c[0])||CLS[5];
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
+function calc(){
+ const S=P.map((p,b)=>{let sim=0,nao=0,ns=0;const gaps=[];
+  Q.forEach((q,qi)=>{if(q.b!==b)return;const a=st.ans[qi];if(a==='sim')sim++;else{a==='ns'?ns++:nao++;gaps.push({t:q.t,a})}});
+  return{...p,b,sim,nao,ns,tot:p.q.length,pct:sim/p.q.length*100,gaps}});
+ S.forEach(s=>s.loss=s.w*(1-s.pct/100));const order=[...S].sort((a,b)=>a.pct-b.pct||b.ns-a.ns||a.b-b.b);order.forEach((s,r)=>s.rank=r);
+ const geral=S.reduce((a,s)=>a+s.pct,0)/S.length;
+ return{S,order,geral,loss:S.reduce((a,s)=>a+s.loss,0),sim:S.reduce((a,s)=>a+s.sim,0),nao:S.reduce((a,s)=>a+s.nao,0),ns:S.reduce((a,s)=>a+s.ns,0)};
+}
+const HEX=['#e8302f','#ff7a1a','#ffc21a'],LBL=['1º mais crítico','2º mais crítico','3º mais crítico'];
+
+function result(){
+ show('sRes');
+ const I=st.info||{};$('infoLine').textContent=I.emp?[I.emp,I.nic,I.fat?'Faturamento médio '+brl(I.fat)+'/mês':''].filter(Boolean).join(' · '):'';
+ const R=calc(),{S,order}=R,cg=cls(R.geral);
+ $('kpis').innerHTML=`<div class="kpi main"><div class="l">Maturidade comercial geral</div><div class="v">${fmt(R.geral)}%</div><span class="cls" style="--c:${cg[2]}">${cg[1]}</span></div>
+ <div class="kpi"><div class="l">Respostas SIM</div><div class="v" style="color:var(--grn)">${R.sim}</div><div class="s">${Math.round(R.sim/Q.length*100)}% das respostas</div></div>
+ <div class="kpi"><div class="l">Respostas NÃO</div><div class="v" style="color:var(--red)">${R.nao}</div><div class="s">${Math.round(R.nao/Q.length*100)}% das respostas</div></div>
+ <div class="kpi"><div class="l">Respostas NÃO SEI</div><div class="v" style="color:var(--yel)">${R.ns}</div><div class="s">pontos sem visibilidade</div></div>`;
+ drawWheel(S);drawRadar(S);
+ $('rank').innerHTML=order.map((s,r)=>{const c=r<3?HEX[r]:'#5b4d51',k=cls(s.pct);
+  return `<div class="row" style="--c:${c}"><div class="rtop"><span class="pos">${r+1}º</span><span class="rname">${esc(s.name)}</span>${r<3?`<span class="tag">${LBL[r]}</span>`:''}<span class="score">${fmt(s.pct)}%</span></div><div class="meter"><span style="width:${Math.max(s.pct,2)}%"></span></div><div class="sub">${s.sim} de ${s.tot} · ${k[1]} · <b style="color:${r<3?c:'var(--ink)'}">perda estimada ${fmt(s.loss*100)}%</b></div></div>`}).join('');
+ renderCost(R);
+ const strong=[...S].filter(s=>s.pct>60).sort((a,b)=>b.pct-a.pct),weak=order.filter(s=>s.pct<=60);
+ const li=s=>`<li><span>${esc(s.name)}</span><b>${fmt(s.pct)}% · ${cls(s.pct)[1].replace('Comercial ','')}</b></li>`;
+ const best=[...S].sort((a,b)=>b.pct-a.pct)[0];
+ $('fortes').innerHTML=strong.length?`<ul class="fl">${strong.map(li).join('')}</ul>`:`<p class="empty">Nenhuma área está acima de 60% ainda. A mais avançada é <strong>${esc(best.name)}</strong> (${fmt(best.pct)}%), que serve de base para as demais.</p>`;
+ $('melhoria').innerHTML=weak.length?`<ul class="fl">${weak.map(li).join('')}</ul>`:'<p class="empty">Todas as áreas estão acima de 60%. O foco agora é otimizar as de menor nota.</p>';
+ const nsAll=S.flatMap(s=>s.gaps.filter(g=>g.a==='ns').map(g=>({...g,n:s.short})));
+ $('nsTitle').textContent=`Pontos sem visibilidade (“Não sei”) · ${nsAll.length}`;
+ $('nsList').innerHTML=nsAll.length?`<ul>${nsAll.map(g=>`<li>${esc(g.t)}<span>${esc(g.n)}</span></li>`).join('')}</ul>`:'<p class="empty">Nenhuma resposta “Não sei”. Boa visibilidade da operação.</p>';
+ $('plan').innerHTML=order.map((s,r)=>{const c=r<3?HEX[r]:'#5b4d51',tier=s.pct<=40?0:s.pct<=80?1:2,k=cls(s.pct);
+  const fase=['Prioridade: estruturar a base','Prioridade: ganhar previsibilidade','Prioridade: escalar e otimizar'][tier];
+  return `<div class="pcard" style="--c:${c}"><div class="sub">${r+1}º no ranking · ${fmt(s.pct)}% · ${k[1]}</div><h4>${esc(s.name)}</h4><div class="sub" style="color:var(--ink)">${fase}</div><ol>${s.plan[tier].map(a=>`<li>${esc(a)}</li>`).join('')}</ol>${s.gaps.length?`<details><summary>Ver ${s.gaps.length} item(ns) pendente(s)</summary><ul>${s.gaps.map(g=>`<li>${esc(g.t)}${g.a==='ns'?'<em>não sei</em>':''}</li>`).join('')}</ul></details>`:''}</div>`}).join('');
+}
+
+function drawWheel(S){
+ const cx=350,cy=350,R=300,r0=118,gap=7,n=S.length,step=360/n;
+ const pt=(a,rad)=>[cx+rad*Math.cos(a*Math.PI/180),cy+rad*Math.sin(a*Math.PI/180)];
+ let g='<defs><radialGradient id="cg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#3a0b0d"/><stop offset="1" stop-color="#0d0808"/></radialGradient><radialGradient id="sg" cx="50%" cy="50%" r="50%"><stop offset=".35" stop-color="#26201f"/><stop offset="1" stop-color="#121011"/></radialGradient><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter></defs>';
+ g+=`<circle cx="${cx}" cy="${cy}" r="${R+10}" fill="none" stroke="#e8302f" stroke-opacity=".25" stroke-width="18" filter="url(#gl)"/><circle cx="${cx}" cy="${cy}" r="${R+4}" fill="#e8302f"/>`;
+ S.forEach((s,i)=>{
+  const a0=-90+i*step,a1=a0+step,go=gap/R*180/Math.PI,gi=gap/r0*180/Math.PI;
+  const [x1,y1]=pt(a0+go,R-4),[x2,y2]=pt(a1-go,R-4),[x3,y3]=pt(a1-gi*1.6,r0+16),[x4,y4]=pt(a0+gi*1.6,r0+16);
+  const hot=s.rank<3,fill=hot?HEX[s.rank]:'url(#sg)';
+  g+=`<path d="M${x1},${y1} A${R-4},${R-4} 0 0 1 ${x2},${y2} L${x3},${y3} A${r0+16},${r0+16} 0 0 0 ${x4},${y4}Z" fill="${fill}"${hot?'':' stroke="#000" stroke-opacity=".4"'}/>`;
+  const am=a0+step/2,[lx,ly]=pt(am,214),ink=hot&&s.rank===2?'#1a0d05':'#fff';
+  const L=s.lines.length,lh=21,y0=ly-((L-1)*lh)/2-20;
+  s.lines.forEach((t,k)=>{g+=`<text x="${lx}" y="${y0+k*lh}" text-anchor="middle" font-family="Saira,sans-serif" font-weight="600" font-size="17" fill="${ink}">${esc(t)}</text>`});
+  const yb=y0+L*lh+10;
+  g+=`<text x="${lx}" y="${yb}" text-anchor="middle" font-family="Saira Condensed,Saira,sans-serif" font-weight="700" font-size="32" fill="${ink}">${Math.round(s.pct)}%</text><text x="${lx}" y="${yb+19}" text-anchor="middle" font-family="Saira,sans-serif" font-size="13" fill="${ink}" fill-opacity=".8">${s.sim} de ${s.tot}</text>`;
+  if(hot){const [bx,by]=pt(a0+8,R-34);g+=`<circle cx="${bx}" cy="${by}" r="18" fill="#0b0709" stroke="${ink}" stroke-width="2"/><text x="${bx}" y="${by+6}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="16" fill="#fff">${s.rank+1}º</text>`}
+ });
+ g+=`<circle cx="${cx}" cy="${cy}" r="${r0+8}" fill="#e8302f"/><circle cx="${cx}" cy="${cy}" r="${r0-8}" fill="url(#cg)"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Saira,sans-serif" font-weight="800" font-size="42" fill="#fff">SEU</text><text x="${cx}" y="${cy+30}" text-anchor="middle" font-family="Saira,sans-serif" font-weight="700" font-size="21" fill="#fff">ECOSSISTEMA</text>`;
+ $('wheel').innerHTML=g;
+}
+function drawRadar(S){
+ const cx=250,cy=260,R=200,n=S.length,ang=i=>(-90+i*360/n)*Math.PI/180,pt=(i,v)=>[cx+R*v*Math.cos(ang(i)),cy+R*v*Math.sin(ang(i))];
+ let g='';
+ [.2,.4,.6,.8,1].forEach(v=>{g+=`<polygon points="${S.map((_,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="#3a2a2d" stroke-width="1"/>`;g+=`<text x="${cx+5}" y="${cy-R*v+14}" font-family="Saira,sans-serif" font-size="13" fill="#8a7b7e">${v*100}%</text>`});
+ S.forEach((_,i)=>{const [x,y]=pt(i,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#3a2a2d"/>`});
+ g+=`<polygon points="${S.map((s,i)=>pt(i,Math.max(s.pct/100,.02)).join(',')).join(' ')}" fill="#e8302f" fill-opacity=".35" stroke="#e8302f" stroke-width="3" stroke-linejoin="round"/>`;
+ S.forEach((s,i)=>{const [x,y]=pt(i,Math.max(s.pct/100,.02));g+=`<circle cx="${x}" cy="${y}" r="6" fill="${s.rank<3?HEX[s.rank]:'#f4eeee'}" stroke="#0b0709" stroke-width="2"/>`;
+  const [lx,ly]=pt(i,1.17),c=Math.cos(ang(i)),anc=Math.abs(c)<.2?'middle':c>0?'start':'end';
+  g+=`<text x="${lx}" y="${ly}" text-anchor="${anc}" font-family="Saira,sans-serif" font-weight="600" font-size="22" fill="#f4eeee">${esc(s.short)}</text><text x="${lx}" y="${ly+22}" text-anchor="${anc}" font-family="Saira,sans-serif" font-size="18" fill="#b5a7a9">${Math.round(s.pct)}%</text>`});
+ $('radar').innerHTML=g;
+}
+
+
+let dl=null;try{claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+let pdfBlob=null;
+async function makePdf(){
+ await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+ await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const el=$('report'),foot=$('pdfFoot');
+ foot.hidden=false;foot.textContent='Gerado em '+new Date().toLocaleDateString('pt-BR')+' · Sistema Full Sales';
+ const cv=await html2canvas(el,{backgroundColor:'#0b0709',scale:1.5,useCORS:true,windowWidth:1280,width:el.scrollWidth});
+ foot.hidden=true;
+ const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),PW=210,PH=297,M=8,w=PW-2*M;
+ const pxPerMm=cv.width/w,pageH=Math.floor((PH-2*M)*pxPerMm);
+ for(let y=0,i=0;y<cv.height;y+=pageH,i++){
+  const h=Math.min(pageH,cv.height-y),c=document.createElement('canvas');c.width=cv.width;c.height=h;
+  const x=c.getContext('2d');x.fillStyle='#0b0709';x.fillRect(0,0,c.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+  if(i)pdf.addPage();pdf.setFillColor(11,7,9);pdf.rect(0,0,PW,PH,'F');
+  pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',M,M,w,h/pxPerMm);
+ }
+ return pdf.output('blob');
+}
+$('mailForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const to=$('mailTo').value.trim(),msg=$('mailMsg'),b=$('bMail');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){msg.textContent='Digite um e-mail válido.';$('mailTo').focus();return}
+ const subj='Diagnóstico Sistema Full Sales'+(st.info&&st.info.emp?' – '+st.info.emp:'');
+ const body=summary()+'\n\nO relatório completo em PDF está em anexo.';
+ $('mailLink').href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+ b.disabled=true;b.textContent='Gerando PDF…';msg.textContent='';
+ let saved=false;
+ try{
+  if(!dl&&window.claude)dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
+  pdfBlob=await makePdf();
+  if(dl){await dl.save({filename:'Diagnostico Full Sales'+(st.info&&st.info.emp?' - '+st.info.emp.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60):'')+'.pdf',data:pdfBlob});saved=true}
+  else{const u=URL.createObjectURL(pdfBlob),x=document.createElement('a');x.href=u;x.download='Diagnostico Full Sales'+(st.info&&st.info.emp?' - '+st.info.emp.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60):'')+'.pdf';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);saved=true}
+ }catch(err){msg.textContent=err&&err.code==='declined'?'Download cancelado. Você pode tentar de novo.':'Não foi possível salvar o PDF aqui. O e-mail abaixo leva o resumo do resultado.'}
+ b.disabled=false;b.textContent='Gerar PDF e enviar';
+ $('step2Txt').textContent=saved?`PDF baixado. Abra o e-mail para ${to} e anexe o PDF que acabou de baixar.`:`Se o e-mail não abrir, envie para ${to} o resumo copiado pelo botão “Copiar resultado”.`;
+ $('step2').classList.add('on');
+});
+
+
+const LV=p=>p<=40?'Sangria ativa':p<=60?'Vazamento constante':p<=80?'Perda silenciosa':'Risco sob controle';
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+function renderCost(R){
+ const F=(st.info&&st.info.fat)||0;
+ $('costSub').textContent=`Calculado sobre o faturamento médio informado de ${brl(F)} por mês, a partir das suas respostas pelo método Full Sales. Valores somados das 7 áreas.`;
+ $('lk').innerHTML=`<div><div class="l">Porcentagem de perda</div><div class="v">${fmt(R.loss*100)}%</div><div class="s">do faturamento escapando pelos gargalos</div></div><div><div class="l">Perda mensal</div><div class="v">${brl(F*R.loss)}</div><div class="s">deixados na mesa todo mês</div></div><div><div class="l">Perda anual</div><div class="v">${brl(F*R.loss*12)}</div><div class="s">soma de 12 meses de perda</div></div>`;
+ const card=(s,r)=>{const c=r<3?HEX[r]:'#8a7b7e';return `<div class="gc" style="--c:${c}"><span class="lv">${r+1}º · ${LV(s.pct)}</span><h4>${esc(s.name)}</h4><div class="ls">−${fmt(s.loss*100)}%<small>de faturamento estimado</small></div><div class="money" data-l="${s.loss}"></div><ul>${(r<3?s.imp:s.imp.slice(0,2)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`};
+ $("gTop").innerHTML=R.order.slice(0,3).map(card).join('');
+ $('gl2').innerHTML=R.order.slice(3).map((s,i)=>card(s,i+3)).join('');
+ money(R);
+}
+function money(R){
+ const v=(st.info&&st.info.fat)||0;if(!v)return;
+ document.querySelectorAll('.gc .money').forEach(m=>{const l=+m.dataset.l;m.innerHTML=`≈ <span>${brl(v*l)}</span>/mês · ${brl(v*l*12)}/ano`});
+}
+
+
+function simulate(){
+ SIM=true;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const pr=[.55,.3,.45,.5,.35,.25,.4],a={};
+ Q.forEach((q,i)=>{const r=rnd();a[i]=r<pr[q.b]?'sim':r<pr[q.b]+(1-pr[q.b])*.25?'ns':'nao'});
+ st={ans:a,cur:Q.length-1,info:{emp:'Empresa Exemplo',nic:'Educação / Infoprodutos',fat:150000}};$('simTag').hidden=false;$('simTag').style.display='inline-block';result();
+}
+if(location.hash==='#simulacao')simulate();
+addEventListener('hashchange',()=>{if(location.hash==='#simulacao')simulate()});
+
+$('bRestart').onclick=()=>{if(SIM){SIM=false;$('simTag').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}st={ans:{},cur:0};save();$('resumeBox').innerHTML='';show('sIntro')};
+$('bReview').onclick=()=>{st.cur=0;st.gate=null;save();show('sQuiz');render()};
+function summary(){
+ const R=calc(),cg=cls(R.geral);
+ const I=st.info||{};
+ return `Sistema Full Sales – Diagnóstico de maturidade comercial\n${I.emp?`Empresa: ${I.emp}\nNicho: ${I.nic}\nFaturamento médio mensal: ${brl(I.fat||0)}\n`:''}\nMaturidade geral: ${fmt(R.geral)}% (${cg[1]})\nSIM: ${R.sim} · NÃO: ${R.nao} · NÃO SEI: ${R.ns}\nPorcentagem de perda (estimativa): ${fmt(R.loss*100)}%\nPerda mensal: ${brl((I.fat||0)*R.loss)}\nPerda anual: ${brl((I.fat||0)*R.loss*12)}\n\nRanking de gargalos (pior para melhor):\n`+R.order.map((s,r)=>`${r+1}º ${s.name}: ${fmt(s.pct)}% (${s.sim}/${s.tot}) – ${cls(s.pct)[1]} – perda estimada ${fmt(s.loss*100)}%${r<3?'  ← '+LBL[r]:''}`).join('\n');
+}
+$('bCopy').onclick=async()=>{
+ const txt=summary();
+ try{await navigator.clipboard.writeText(txt);$('bCopy').textContent='Copiado!'}catch(e){$('bCopy').textContent='Não foi possível copiar'}
+ setTimeout(()=>$('bCopy').textContent='Copiar resultado',1800)};
+}
+</script>
+</body>
+</html>
